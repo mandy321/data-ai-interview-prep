@@ -226,21 +226,22 @@
     .CodeMirror-linenumber { color: #858585; padding: 0 10px 0 8px; }
     .CodeMirror-cursor { border-left: 2px solid #aeafad; }
     .CodeMirror-selected { background: #264f78 !important; }
-    /* Exact VS Code Dark+ / Dark Modern Python palette */
-    .cm-keyword { color: #c586c0; font-weight: 400; }
-    .cm-def { color: #dcdcaa; }
-    .cm-builtin { color: #4ec9b0; }
-    .cm-string, .cm-string-2 { color: #ce9178; }
-    .cm-number { color: #b5cea8; }
-    .cm-comment { color: #6a9955; font-style: italic; }
-    .cm-operator { color: #d4d4d4; }
-    .cm-variable { color: #9cdcfe; }
-    .cm-variable-2 { color: #9cdcfe; }
-    .cm-variable-3, .cm-type { color: #4ec9b0; }
-    .cm-meta { color: #dcdcaa; }
-    .cm-property { color: #9cdcfe; }
-    .cm-atom { color: #569cd6; }
-    .cm-matchingbracket { color: #d4d4d4 !important; background: rgba(0, 100, 0, 0.35); outline: 1px solid #888; border-radius: 2px; }
+    /* Exact VS Code Dark+ / Dark Modern Python palette (overrides .cm-s-default!) */
+    .cm-s-default .cm-keyword { color: #c586c0; font-weight: 400; }
+    .cm-s-default .cm-def { color: #dcdcaa; }
+    .cm-s-default .cm-builtin { color: #4ec9b0; }
+    .cm-s-default .cm-string, .cm-s-default .cm-string-2 { color: #ce9178; }
+    .cm-s-default .cm-number { color: #b5cea8; }
+    .cm-s-default .cm-comment { color: #6a9955; font-style: italic; }
+    .cm-s-default .cm-operator { color: #d4d4d4; }
+    .cm-s-default .cm-variable { color: #9cdcfe; }
+    .cm-s-default .cm-variable-2 { color: #9cdcfe; }
+    .cm-s-default .cm-variable-3, .cm-s-default .cm-type { color: #4ec9b0; }
+    .cm-s-default .cm-meta { color: #dcdcaa; }
+    .cm-s-default .cm-property { color: #9cdcfe; }
+    .cm-s-default .cm-atom { color: #569cd6; }
+    .cm-s-default .cm-error { color: #f87171; }
+    .cm-s-default .cm-matchingbracket { color: #d4d4d4 !important; background: rgba(0, 100, 0, 0.35); outline: 1px solid #888; border-radius: 2px; }
     textarea#code {
       flex: 1;
       width: 100%;
@@ -673,7 +674,7 @@ for doc_id, body in incoming.items():
         await pyodide.runPythonAsync("import sys, os\nif '/workspace' not in sys.path: sys.path.insert(0, '/workspace')\nos.chdir('/workspace')");
         statusEl.textContent = "Python ready ✓";
         statusEl.className = "status ready";
-        outputEl.textContent = "Ready. Click Run (or ⌘/Ctrl + Enter) to execute " + (state.active || "") + ".";
+        outputEl.textContent = "Ready — click Run to execute.";
         render();
       } catch (err) {
         statusEl.textContent = "Pyodide error: " + err.message;
