@@ -199,6 +199,8 @@
       cursor: pointer;
     }
     .db-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .db-item:hover .file-del { opacity: 1; }
+    .db-meta { display: flex; align-items: center; gap: 6px; }
     .db-count { font-size: 12px; color: var(--muted); }
 
     .main-pane {
@@ -386,7 +388,10 @@
       <div class="db-section">
         <div class="side-head">
           <span>SQLite Tables</span>
-          <button id="resetDbBtn" title="Restore sample employees &amp; orders tables">Reset</button>
+          <span style="display:flex;gap:4px;">
+            <button id="newTableBtn" title="Create a new SQL table template">+</button>
+            <button id="resetDbBtn" title="Restore sample employees &amp; orders tables">Reset</button>
+          </span>
         </div>
         <div class="db-list" id="dbList"></div>
       </div>
@@ -439,6 +444,7 @@
 
     const fileListEl = document.getElementById("fileList");
     const dbListEl = document.getElementById("dbList");
+    const newTableBtn = document.getElementById("newTableBtn");
     const resetDbBtn = document.getElementById("resetDbBtn");
     const fileCountEl = document.getElementById("fileCount");
     const tabsEl = document.getElementById("tabs");
@@ -851,11 +857,20 @@ json.dumps(_res)
         row.className = "db-item";
         row.title = `Click to preview SELECT * FROM ${t.name} LIMIT 50`;
         const n = document.createElement("span");
+        n.className = "file-name";
         n.textContent = t.name;
+        const meta = document.createElement("span");
+        meta.className = "db-meta";
         const c = document.createElement("span");
         c.className = "db-count";
-        c.textContent = `${t.rows} rows`;
-        row.append(n, c);
+        c.textContent = `${t.rows}`;
+        const del = document.createElement("button");
+        del.className = "file-del";
+        del.textContent = "×";
+        del.title = `Drop table ${t.name}`;
+        del.addEventListener("click", (e) => { e.stopPropagation(); dropTable(t.name); });
+        meta.append(c, del);
+        row.append(n, meta);
         row.addEventListener("click", () => previewTable(t.name));
         dbListEl.append(row);
       }
@@ -909,6 +924,32 @@ finally:
 `);
       await refreshDbTables();
     }
+
+    async function dropTable(name) {
+      if (!pyodide) return;
+      if (!confirm(`Drop table "${name}"?`)) return;
+      pyodide.globals.set("__drop_tbl", name);
+      await pyodide.runPythonAsync(`
+import sqlite3
+_c = sqlite3.connect("/workspace/practice.db")
+try:
+    _c.execute(f'DROP TABLE IF EXISTS "{__drop_tbl}"')
+    _c.commit()
+finally:
+    _c.close()
+`);
+      outputEl.className = "";
+      outputEl.textContent = `✓ Dropped table: ${name}`;
+      await refreshDbTables();
+    }
+
+    newTableBtn.addEventListener("click", () => {
+      let i = 1;
+      let fname = "schema.sql";
+      while (fname in state.files) fname = `schema_${i++}.sql`;
+      state.files[fname] = `-- Edit table name & columns, then press ⌘/Ctrl + Enter\nCREATE TABLE IF NOT EXISTS products (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  price REAL\n);\n\nINSERT INTO products (name, price) VALUES\n  ('Item A', 19.99),\n  ('Item B', 49.50);\n\nSELECT * FROM products;\n`;
+      openFile(fname);
+    });
 
     resetDbBtn.addEventListener("click", async () => {
       if (!pyodide) return;
