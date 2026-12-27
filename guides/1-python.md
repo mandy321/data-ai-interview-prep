@@ -1,7 +1,7 @@
 # Guide 1: Python (Days 1–14 Reboot + Complete Reference)
 
 > **Back to roadmap:** [`../README.md`](../README.md)
-> **Jump to:** [0. Analogies](#0-python-in-plain-english-analogy-sheet) · [Phase 1 (Days 1–10)](#phase-1-python-syntax-reboot-days-110) · [Phase 2 (Days 11–14)](#phase-2-python-for-data-structures--interviews-days-1114) · [Part 1: Core](#part-1-core-python-fundamentals) · [Part 2: Intermediate](#part-2-intermediate-python-fluent-coding--interviews) · [Part 3: Advanced](#part-3-advanced-python-senior34-yoe-depth) · [Part 4: Python for DE](#part-4-python-for-data-engineering-high-yield) · [10 Flashcards](#top-10-python-interview-questions-click-any-question-for-answer--analogy--link)
+> **Jump to:** [0. Analogies](#0-python-in-plain-english-analogy-sheet) · [Phase 1 (Days 1–10)](#phase-1-python-syntax-reboot-days-110) · [Phase 2 (Days 11–14)](#phase-2-python-for-data-structures--interviews-days-1114) · [Part 1: Core](#part-1-core-python-fundamentals) · [Part 2: Intermediate](#part-2-intermediate-python-fluent-coding--interviews) · [Part 3: Advanced](#part-3-advanced-python-senior34-yoe-depth) · [Part 4: Python for DE](#part-4-python-for-data-engineering-your-resume-edge) · [10 Flashcards](#top-10-python-interview-questions-click-any-question-for-answer--analogy--link)
 
 Follow the **14-day schedule below first** (type every line yourself — don't just watch). Use the topic checklist underneath as your reference and interview question bank.
 
