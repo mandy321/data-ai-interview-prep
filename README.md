@@ -3,12 +3,12 @@
 **Target Role:** Data Engineer · Applied AI / GenAI Engineer (Python + SQL + GCP + LLMs/RAG)
 **Rule #1:** This is the **ONLY** file you need to follow every day. Check one box at a time. Don't jump between guides.
 
-**Quick Jump:** [Live Python Playground](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) · [Notebook](practice/sandbox.ipynb) · [Mistake Log](mistake_log.md) · [Python](guides/1-python.md) · [DSA](guides/2-dsa.md) · [SQL & DE](guides/3-sql-and-de.md) · [Linux](guides/4-linux.md) · [Behavioral](guides/5-behavioral.md) · [AI Engineer](guides/6-ai-engineer.md) · [Cheatsheets](guides/cheatsheets.md)
+**Quick Jump:** [Python & SQL Playground](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) · [Notebook](practice/sandbox.ipynb) · [Mistake Log](mistake_log.md) · [Python](guides/1-python.md) · [DSA](guides/2-dsa.md) · [SQL & DE](guides/3-sql-and-de.md) · [Linux](guides/4-linux.md) · [Behavioral](guides/5-behavioral.md) · [AI Engineer](guides/6-ai-engineer.md) · [Cheatsheets](guides/cheatsheets.md)
 
 ---
 
 ## Quick Start
-- [ ] Open the live [Python Data & AI IDE](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) *(Pyodide — zero setup, multi-file, upload/download `.py`)*
+- [ ] Open the live [Python & SQL Playground](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) *(Pyodide + SQLite — multi-file, upload/download `.py`/`.sql`, live sample tables)*
 - [ ] Pick your starting week below (Python → SQL/GCP → DSA → Applied AI / RAG)
 - [ ] Log missed DSA/SQL problems in [`mistake_log.md`](mistake_log.md) for `+3d` / `+14d` spaced repetition
 
