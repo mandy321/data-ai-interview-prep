@@ -169,6 +169,37 @@
       color: var(--muted);
       border-top: 1px solid var(--border);
     }
+    .db-section {
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      max-height: 170px;
+    }
+    .db-section .side-head button {
+      padding: 2px 7px;
+      font-size: 11px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .db-list {
+      overflow-y: auto;
+      padding: 4px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .db-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .db-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .db-count { font-size: 12px; color: var(--muted); }
 
     .main-pane {
       display: flex;
@@ -352,7 +383,14 @@
         <input id="fileInput" type="file" multiple accept=".py,.sql,.txt,.csv,.json,.md" class="hidden" />
       </div>
       <div class="file-list" id="fileList"></div>
-      <div class="side-hint">Drop <code>.py/.sql/.csv/.json</code> files here. Imports &amp; SQLite tables persist!</div>
+      <div class="db-section">
+        <div class="side-head">
+          <span>SQLite Tables</span>
+          <button id="resetDbBtn" title="Restore sample employees &amp; orders tables">Reset</button>
+        </div>
+        <div class="db-list" id="dbList"></div>
+      </div>
+      <div class="side-hint">Drop <code>.py/.sql/.csv/.json</code> files here. Click a table to preview!</div>
     </aside>
 
     <div class="main-pane">
@@ -400,6 +438,8 @@
     const saveState = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
 
     const fileListEl = document.getElementById("fileList");
+    const dbListEl = document.getElementById("dbList");
+    const resetDbBtn = document.getElementById("resetDbBtn");
     const fileCountEl = document.getElementById("fileCount");
     const tabsEl = document.getElementById("tabs");
     const codeEl = document.getElementById("code");
@@ -749,15 +789,144 @@
       if (e.dataTransfer.files.length) handleUpload(e.dataTransfer.files);
     });
 
+    const SEED_SQL = `
+DROP TABLE IF EXISTS employees;
+DROP TABLE IF EXISTS orders;
+CREATE TABLE employees (
+  emp_id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  dept TEXT NOT NULL,
+  salary INTEGER NOT NULL,
+  manager_id INTEGER,
+  hired_on TEXT NOT NULL
+);
+INSERT INTO employees VALUES
+  (1, 'Aarav', 'Data', 120000, NULL, '2021-05-10'),
+  (2, 'Priya', 'Data', 105000, 1, '2022-01-15'),
+  (3, 'Rohan', 'Data', 105000, 1, '2022-08-20'),
+  (4, 'Neha',  'AI',   135000, NULL, '2021-11-01'),
+  (5, 'Kabir', 'AI',   115000, 4, '2023-03-12'),
+  (6, 'Isha',  'AI',   115000, 4, '2024-02-05');
+
+CREATE TABLE orders (
+  order_id INTEGER PRIMARY KEY,
+  customer TEXT NOT NULL,
+  amount REAL,
+  status TEXT NOT NULL,
+  order_ts TEXT NOT NULL
+);
+INSERT INTO orders VALUES
+  (101, 'Meera', 499.00, 'paid',     '2026-12-27 10:00:00'),
+  (102, 'Meera', 499.00, 'paid',     '2026-12-27 10:03:00'),
+  (103, 'Dev',   250.50, 'paid',     '2026-12-27 11:15:00'),
+  (104, 'Ananya', NULL,  'failed',   '2026-12-27 12:30:00'),
+  (105, 'Vikram', 899.00,'paid',     '2026-12-27 14:00:00'),
+  (106, 'Dev',   120.00, 'refunded', '2026-12-27 15:20:00');
+`;
+
+    async function refreshDbTables() {
+      if (!pyodide) return;
+      const jsonStr = await pyodide.runPythonAsync(`
+import json, sqlite3
+_c = sqlite3.connect("/workspace/practice.db")
+try:
+    _names = [r[0] for r in _c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()]
+    _res = [{"name": n, "rows": _c.execute(f'SELECT COUNT(*) FROM "{n}"').fetchone()[0]} for n in _names]
+finally:
+    _c.close()
+json.dumps(_res)
+`);
+      const tables = JSON.parse(jsonStr);
+      dbListEl.innerHTML = "";
+      if (!tables.length) {
+        const empty = document.createElement("div");
+        empty.className = "db-item";
+        empty.style.color = "var(--muted)";
+        empty.textContent = "No tables yet";
+        dbListEl.append(empty);
+        return;
+      }
+      for (const t of tables) {
+        const row = document.createElement("div");
+        row.className = "db-item";
+        row.title = `Click to preview SELECT * FROM ${t.name} LIMIT 50`;
+        const n = document.createElement("span");
+        n.textContent = t.name;
+        const c = document.createElement("span");
+        c.className = "db-count";
+        c.textContent = `${t.rows} rows`;
+        row.append(n, c);
+        row.addEventListener("click", () => previewTable(t.name));
+        dbListEl.append(row);
+      }
+    }
+
+    async function previewTable(name) {
+      if (!pyodide) return;
+      outputEl.className = "";
+      pyodide.globals.set("__tbl", name);
+      const out = await pyodide.runPythonAsync(`
+import sqlite3
+_c = sqlite3.connect("/workspace/practice.db")
+try:
+    _cur = _c.execute(f'SELECT * FROM "{__tbl}" LIMIT 50')
+    _cols = [d[0] for d in _cur.description]
+    _rows = _cur.fetchall()
+    _w = [len(str(c)) for c in _cols]
+    _sr = [[("NULL" if v is None else str(v)) for v in r] for r in _rows]
+    for _r in _sr:
+        for _i, _v in enumerate(_r):
+            _w[_i] = max(_w[_i], len(_v))
+    _sep = "+-" + "-+-".join("-" * w for w in _w) + "-+"
+    _lines = [f"SELECT * FROM {__tbl} LIMIT 50;", _sep, "| " + " | ".join(str(c).ljust(w) for c, w in zip(_cols, _w)) + " |", _sep]
+    for _r in _sr:
+        _lines.append("| " + " | ".join(v.ljust(w) for v, w in zip(_r, _w)) + " |")
+    _lines.append(_sep)
+    _lines.append(f"({len(_rows)} row(s) shown)")
+    _out = "\\n".join(_lines)
+finally:
+    _c.close()
+_out
+`);
+      outputEl.textContent = out;
+      runtimeEl.textContent = "";
+    }
+
+    async function seedSampleDb(force = false) {
+      if (!pyodide) return;
+      pyodide.globals.set("__seed_sql", SEED_SQL);
+      pyodide.globals.set("__force_seed", force);
+      await pyodide.runPythonAsync(`
+import sqlite3
+_c = sqlite3.connect("/workspace/practice.db")
+try:
+    _existing = _c.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchone()[0]
+    if __force_seed or _existing == 0:
+        _c.executescript(__seed_sql)
+        _c.commit()
+finally:
+    _c.close()
+`);
+      await refreshDbTables();
+    }
+
+    resetDbBtn.addEventListener("click", async () => {
+      if (!pyodide) return;
+      await seedSampleDb(true);
+      outputEl.className = "";
+      outputEl.textContent = "✓ Sample tables restored: employees (6 rows), orders (6 rows).\nClick either table in the left sidebar to preview its data!";
+    });
+
     let pyodide = null;
     async function init() {
       try {
         pyodide = await loadPyodide();
         pyodide.FS.mkdirTree("/workspace");
         await pyodide.runPythonAsync("import sys, os\nif '/workspace' not in sys.path: sys.path.insert(0, '/workspace')\nos.chdir('/workspace')");
+        await seedSampleDb(false);
         statusEl.textContent = "Python ready ✓";
         statusEl.className = "status ready";
-        outputEl.textContent = "Ready — click Run to execute.";
+        outputEl.textContent = "Ready — click Run to execute, or click a sample SQLite table (employees / orders) in the sidebar!";
         pkgBtn.disabled = false;
         render();
       } catch (err) {
@@ -892,6 +1061,7 @@ finally:
         outputEl.className = "err";
         outputEl.textContent = (buf ? buf + "\n" : "") + String(err);
       } finally {
+        await refreshDbTables();
         runtimeEl.textContent = `· ${(performance.now() - t0).toFixed(0)} ms`;
       }
     }
