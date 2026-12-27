@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Python Playground — Interview Prep</title>
+  <title>Python Data &amp; AI Scratchpad</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -98,7 +98,7 @@
       resize: none;
       padding: 14px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.55;
       tab-size: 4;
     }
@@ -119,7 +119,7 @@
 <body>
   <header>
     <div>
-      <h1>Python Playground <span style="color:var(--muted);font-weight:400;">— zero setup</span> · <a href="https://github.com/mandy321/data-ai-interview-prep" style="font-size:13px;font-weight:500;color:#60a5fa;text-decoration:none;">← Roadmap</a></h1>
+      <h1>Python Data &amp; AI Scratchpad · <a href="https://github.com/mandy321/data-ai-interview-prep" style="font-size:13px;font-weight:500;color:#60a5fa;text-decoration:none;">← Roadmap</a></h1>
       <div id="status" class="status">Loading Python (Pyodide)...</div>
     </div>
     <div class="actions">
@@ -129,17 +129,12 @@
   </header>
 
   <div class="presets">
-    <button data-preset="basics">Basics</button>
-    <button data-preset="conditionals">If / Else</button>
-    <button data-preset="loops">Loops</button>
-    <button data-preset="functions">Functions</button>
-    <button data-preset="collections">Lists &amp; Dicts</button>
-    <button data-preset="strings">Strings</button>
-    <button data-preset="json">JSON</button>
-    <button data-preset="comprehensions">Comprehensions</button>
-    <button data-preset="oop">OOP</button>
-    <button data-preset="generators">Generators</button>
-    <button data-preset="warmup">Warm-Up Test</button>
+    <button data-preset="rag">RAG Mini-Demo</button>
+    <button data-preset="streaming">Streaming (Generators)</button>
+    <button data-preset="retry">Retry Decorator</button>
+    <button data-preset="dedup">Incremental Hash Dedup</button>
+    <button data-preset="json">JSON Parsing</button>
+    <button data-preset="dataclass">Dataclasses</button>
     <button data-preset="blank">Blank</button>
   </div>
 
@@ -163,100 +158,131 @@
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js"></script>
   <script>
     const PRESETS = {
-      basics: `name = "Alex"
-days = 56
-print(f"Welcome, {name}! Goal: {days} days to Data + AI Engineer.")
-print("Division:", 17 / 5)
-print("Floor div:", 17 // 5)
-print("Remainder:", 17 % 5)
-print("Power:", 2 ** 3)`,
-      conditionals: `score = 82
+      rag: `"""Zero-dependency RAG retrieval demo (TF cosine similarity)."""
+import math
+import re
+from collections import Counter
 
-if score >= 90:
-    print("A")
-elif score >= 75:
-    print("B")
-else:
-    print("Keep going!")`,
-      loops: `# Mini logic drill: FizzBuzz (1 to 15)
-for i in range(1, 16):
-    if i % 15 == 0:
-        print("FizzBuzz")
-    elif i % 3 == 0:
-        print("Fizz")
-    elif i % 5 == 0:
-        print("Buzz")
+DOCS = [
+    ("sql-tuning", "Use EXPLAIN ANALYZE and composite indexes in leftmost prefix order."),
+    ("rag-chunking", "Split documents into 500-800 token chunks with 10-15% overlap for RAG."),
+    ("hybrid-search", "Combine BM25 keyword search with vector similarity using RRF."),
+    ("idempotency", "Use partition overwrites or MERGE upserts so pipeline reruns stay safe."),
+]
+
+def to_vec(text: str) -> Counter:
+    return Counter(re.findall(r"[a-z0-9]+", text.lower()))
+
+def cosine(a: Counter, b: Counter) -> float:
+    dot = sum(a[k] * b[k] for k in a if k in b)
+    mag = math.sqrt(sum(v * v for v in a.values())) * math.sqrt(sum(v * v for v in b.values()))
+    return dot / mag if mag else 0.0
+
+def retrieve(query: str, top_k: int = 2):
+    q_vec = to_vec(query)
+    scored = [(cosine(q_vec, to_vec(text)), doc_id, text) for doc_id, text in DOCS]
+    return sorted(scored, reverse=True)[:top_k]
+
+query = "how to chunk documents for RAG"
+print(f"Query: {query}\\n")
+for score, doc_id, text in retrieve(query):
+    print(f"[{score:.3f}] {doc_id}: {text}")`,
+      streaming: `"""Stream large CSV/event rows in O(1) memory using a generator."""
+def stream_orders(n: int):
+    for i in range(1, n + 1):
+        yield {"order_id": i, "amount": i * 25.5, "status": "paid" if i % 3 else "failed"}
+
+paid_total = 0.0
+paid_count = 0
+for row in stream_orders(10):
+    if row["status"] == "paid":
+        paid_total += row["amount"]
+        paid_count += 1
+
+print(f"Paid orders: {paid_count} | Revenue: {paid_total:.2f}")`,
+      retry: `"""Exponential backoff retry decorator for flaky LLM / REST APIs."""
+import functools
+import time
+
+def retry(max_attempts: int = 3, base_delay: float = 0.1):
+    def decorator(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    return fn(*args, **kwargs)
+                except RuntimeError as exc:
+                    if attempt == max_attempts:
+                        raise
+                    delay = base_delay * (2 ** (attempt - 1))
+                    print(f"Attempt {attempt} failed ({exc}); retrying in {delay:.1f}s...")
+                    time.sleep(delay)
+        return wrapper
+    return decorator
+
+calls = {"n": 0}
+
+@retry(max_attempts=3)
+def call_llm(prompt: str) -> str:
+    calls["n"] += 1
+    if calls["n"] < 3:
+        raise RuntimeError("429 rate limit")
+    return f"OK response for: {prompt}"
+
+print(call_llm("Summarize Q4 sales"))`,
+      dedup: `"""Incremental RAG / ETL change detection via SHA-256 content hashes."""
+import hashlib
+
+def content_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+existing = {
+    "policy-v1": content_hash("Returns allowed within 30 days."),
+    "faq-v1": content_hash("Support hours are 9am-6pm IST."),
+}
+
+incoming = {
+    "policy-v1": "Returns allowed within 14 days.",   # changed -> re-embed!
+    "faq-v1": "Support hours are 9am-6pm IST.",       # unchanged -> skip!
+    "sla-v1": "99.9% uptime SLA for enterprise.",     # new -> embed!
+}
+
+for doc_id, body in incoming.items():
+    h = content_hash(body)
+    if doc_id not in existing:
+        action = "INSERT & EMBED"
+    elif existing[doc_id] != h:
+        action = "RE-EMBED (staging -> swap)"
     else:
-        print(i)`,
-      functions: `def greet(name: str, role: str = "AI Engineer") -> str:
-    return f"Hi {name}, welcome to {role} prep!"
+        action = "SKIP (unchanged)"
+    print(f"{doc_id:10s} | {h} | {action}")`,
+      json: `"""Parse and validate structured LLM JSON output."""
+import json
 
-print(greet("Alex"))
-print(greet("Alex", "Data Engineer"))`,
-      collections: `words = ["data", "sql", "data", "python", "sql", "data"]
-counts = {}
+raw = '{"intent": "refund", "order_id": "ORD-4821", "confidence": 0.94}'
+data = json.loads(raw)
 
-for w in words:
-    counts[w] = counts.get(w, 0) + 1
+required = {"intent", "order_id", "confidence"}
+assert required.issubset(data.keys()), "Missing schema fields"
+print("Validated payload:", json.dumps(data, indent=2))`,
+      dataclass: `"""Model document chunks cleanly with Python dataclasses."""
+from dataclasses import dataclass
 
-print("Counts:", counts)
-print("Reversed list:", words[::-1])`,
-      strings: `raw = "  Python, SQL, RAG  "
-clean = [s.strip().lower() for s in raw.split(",")]
-print("Cleaned:", clean)
-print("Joined:", " | ".join(clean))
-print("Reversed:", "pipeline"[::-1])`,
-      json: `import json
-
-payload = '{"user": "Alex", "skills": ["Python", "SQL", "RAG"]}'
-data = json.loads(payload)
-print("Parsed skills:", data["skills"])
-print("Back to JSON:", json.dumps(data, indent=2))`,
-      comprehensions: `nums = [1, -2, 3, 4, -5, 6]
-squares = [x * x for x in nums if x > 0]
-lookup = {x: x * x for x in nums if x > 0}
-print("Positive squares:", squares)
-print("Dict lookup:", lookup)`,
-      oop: `from dataclasses import dataclass
-
-@dataclass
+@dataclass(frozen=True)
 class Chunk:
     doc_id: str
+    page: int
     text: str
 
-    def preview(self) -> str:
-        return f"[{self.doc_id}] {self.text[:25]}..."
+    def citation(self) -> str:
+        return f"[{self.doc_id} p.{self.page}]"
 
-c = Chunk("doc-1", "RAG grounds LLM answers using retrieved context.")
-print(c.preview())`,
-      generators: `def stream_rows(n: int):
-    """Yield one row at a time — O(1) memory!"""
-    for i in range(1, n + 1):
-        yield {"row_id": i, "amount": i * 10}
-
-total = sum(row["amount"] for row in stream_rows(5))
-print("Streamed total:", total)`,
-      warmup: `def count_vowels(text: str) -> int:
-    # TODO: return vowel count (a, e, i, o, u), case-insensitive
-    pass
-
-def first_unique(nums: list[int]) -> int | None:
-    # TODO: return first number appearing once, or None
-    pass
-
-def word_freq(sentence: str) -> dict[str, int]:
-    # TODO: return lowercase word -> count dict
-    pass
-
-assert count_vowels("Hello World") == 3
-assert count_vowels("PYTHON") == 1
-assert first_unique([2, 3, 2, 4, 3, 5]) == 4
-assert first_unique([1, 1, 2, 2]) is None
-assert word_freq("Data data SQL python sql") == {"data": 2, "sql": 2, "python": 1}
-print("All warm-up checks passed!")`,
+c = Chunk("handbook", 4, "Always filter RBAC metadata at retrieval time.")
+print(f"{c.citation()} {c.text}")`,
       blank: `# Write any Python here and press Cmd/Ctrl + Enter\n`
     };
 
+    const STORE_KEY = "dai_py_code_v2";
     const codeEl = document.getElementById("code");
     const outputEl = document.getElementById("output");
     const statusEl = document.getElementById("status");
@@ -264,8 +290,8 @@ print("All warm-up checks passed!")`,
     const clearBtn = document.getElementById("clearBtn");
     const runtimeEl = document.getElementById("runtime");
 
-    codeEl.value = localStorage.getItem("ip_py_code") || PRESETS.basics;
-    codeEl.addEventListener("input", () => localStorage.setItem("ip_py_code", codeEl.value));
+    codeEl.value = localStorage.getItem(STORE_KEY) || PRESETS.rag;
+    codeEl.addEventListener("input", () => localStorage.setItem(STORE_KEY, codeEl.value));
 
     codeEl.addEventListener("keydown", (e) => {
       if (e.key === "Tab") {
@@ -283,7 +309,7 @@ print("All warm-up checks passed!")`,
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         codeEl.value = PRESETS[btn.dataset.preset];
-        localStorage.setItem("ip_py_code", codeEl.value);
+        localStorage.setItem(STORE_KEY, codeEl.value);
       });
     });
 
