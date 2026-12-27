@@ -74,11 +74,20 @@
       grid-template-columns: 220px 1fr;
       min-height: 0;
     }
+    .workspace.collapsed { grid-template-columns: 0 1fr; }
+    .workspace.collapsed .sidebar { overflow: hidden; border-right: none; }
+    .icon-btn {
+      padding: 5px 8px;
+      font-size: 13px;
+      line-height: 1;
+    }
     @media (max-width: 780px) {
       body { height: auto; min-height: 100vh; overflow: auto; }
-      .workspace { grid-template-columns: 1fr; }
+      .workspace, .workspace.collapsed { grid-template-columns: 1fr; }
+      .workspace.collapsed .sidebar { display: none; }
       .sidebar { max-height: 200px; border-right: none !important; border-bottom: 1px solid var(--border); }
       .editor-split { grid-template-columns: 1fr !important; grid-template-rows: 360px 220px; }
+      .resizer { display: none; }
     }
 
     .sidebar {
@@ -210,16 +219,21 @@
     .editor-split {
       flex: 1;
       display: grid;
-      grid-template-columns: 1.35fr 0.65fr;
+      grid-template-columns: 1fr 6px 340px;
       min-height: 0;
     }
+    .resizer {
+      background: var(--border);
+      cursor: col-resize;
+      transition: background 0.15s;
+    }
+    .resizer:hover, .resizer.dragging { background: var(--link); }
     .editor-wrap {
       display: flex;
       flex-direction: column;
       min-width: 0;
       min-height: 0;
-      border-right: 1px solid var(--border);
-      background: var(--bg);
+      background: #1e1e1e;
     }
     .CodeMirror {
       flex: 1;
@@ -302,6 +316,7 @@
 <body>
   <header>
     <div class="brand">
+      <button id="toggleSidebarBtn" class="icon-btn" title="Toggle Explorer sidebar">☰</button>
       <h1>Python Data &amp; AI IDE</h1>
       <a href="https://github.com/mandy321/data-ai-interview-prep">← Roadmap</a>
       <span id="status" class="status">Loading Python (Pyodide)...</span>
@@ -329,10 +344,11 @@
 
     <div class="main-pane">
       <div class="tabs" id="tabs"></div>
-      <div class="editor-split">
+      <div class="editor-split" id="editorSplit">
         <div class="editor-wrap">
           <textarea id="code" spellcheck="false"></textarea>
         </div>
+        <div class="resizer" id="resizer" title="Drag to resize Output pane"></div>
         <div class="console-wrap">
           <div class="console-head">
             <span>OUTPUT <span id="runtime"></span></span>
@@ -383,6 +399,53 @@
     const downloadBtn = document.getElementById("downloadBtn");
     const runtimeEl = document.getElementById("runtime");
     const sidebarEl = document.getElementById("sidebar");
+    const workspaceEl = document.querySelector(".workspace");
+    const toggleSidebarBtn = document.getElementById("toggleSidebarBtn");
+    const editorSplitEl = document.getElementById("editorSplit");
+    const resizerEl = document.getElementById("resizer");
+
+    const LAYOUT_KEY = "dai_py_layout_v1";
+    const layout = (() => {
+      try { return JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}"); } catch (_) { return {}; }
+    })();
+    const saveLayout = () => localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+
+    if (layout.collapsed) workspaceEl.classList.add("collapsed");
+    if (layout.outputWidth) {
+      editorSplitEl.style.gridTemplateColumns = `1fr 6px ${layout.outputWidth}px`;
+    }
+
+    toggleSidebarBtn.addEventListener("click", () => {
+      layout.collapsed = workspaceEl.classList.toggle("collapsed");
+      saveLayout();
+      if (editor) setTimeout(() => editor.refresh(), 20);
+    });
+
+    let resizing = false;
+    resizerEl.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      resizing = true;
+      resizerEl.classList.add("dragging");
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!resizing) return;
+      const rect = editorSplitEl.getBoundingClientRect();
+      const maxW = Math.max(220, rect.width * 0.7);
+      const nextW = Math.min(maxW, Math.max(180, rect.right - e.clientX));
+      layout.outputWidth = Math.round(nextW);
+      editorSplitEl.style.gridTemplateColumns = `1fr 6px ${layout.outputWidth}px`;
+      if (editor) editor.refresh();
+    });
+    window.addEventListener("mouseup", () => {
+      if (!resizing) return;
+      resizing = false;
+      resizerEl.classList.remove("dragging");
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      saveLayout();
+    });
 
     const editor = window.CodeMirror
       ? CodeMirror.fromTextArea(codeEl, {
