@@ -143,6 +143,17 @@
     }
     .file-item:hover .file-del, .file-item.active .file-del { opacity: 1; }
     .file-del:hover { color: var(--err); background: rgba(248, 113, 113, 0.14); }
+    .inline-input {
+      width: 100%;
+      background: #1e1e1e;
+      color: #ffffff;
+      border: 1px solid var(--link);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
     .side-hint {
       padding: 8px 12px;
       font-size: 12px;
@@ -447,28 +458,67 @@
       closeTab(name);
     }
 
+    let pendingNew = false;
+    let renamingFile = null;
+
+    function startInlineInput(initialValue, onCommit) {
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "inline-input";
+      inp.value = initialValue;
+      let done = false;
+      const finish = (save) => {
+        if (done) return;
+        done = true;
+        pendingNew = false;
+        renamingFile = null;
+        if (save) onCommit(inp.value.trim());
+        render();
+      };
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); finish(true); }
+        else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+      });
+      inp.addEventListener("blur", () => finish(true));
+      requestAnimationFrame(() => {
+        inp.focus();
+        const dot = initialValue.lastIndexOf(".");
+        inp.setSelectionRange(0, dot > 0 ? dot : initialValue.length);
+      });
+      return inp;
+    }
+
     function renameFile(oldName) {
-      const next = prompt("Rename file:", oldName);
-      if (!next || next.trim() === "" || next === oldName) return;
-      const clean = next.trim();
+      renamingFile = oldName;
+      render();
+    }
+
+    function commitRename(oldName, raw) {
+      if (!raw || raw === oldName) return;
+      const clean = raw.includes(".") ? raw : `${raw}.py`;
       if (clean in state.files) {
-        alert(`${clean} already exists.`);
+        outputEl.className = "err";
+        outputEl.textContent = `Cannot rename: "${clean}" already exists.`;
         return;
       }
       state.files[clean] = state.files[oldName];
       delete state.files[oldName];
       state.openTabs = state.openTabs.map((t) => (t === oldName ? clean : t));
-      if (state.active === oldName) state.active = clean;
+      if (state.active === oldName) {
+        state.active = clean;
+        setEditorContent(clean);
+      }
       saveState();
-      render();
     }
 
     function createFile() {
-      let name = prompt("New file name:", "script.py");
-      if (!name) return;
-      name = name.trim();
-      if (!name) return;
-      if (!name.includes(".")) name += ".py";
+      pendingNew = true;
+      render();
+    }
+
+    function commitCreate(raw) {
+      if (!raw) return;
+      const name = raw.includes(".") ? raw : `${raw}.py`;
       if (name in state.files) {
         openFile(name);
         return;
@@ -503,9 +553,20 @@
       const names = Object.keys(state.files).sort();
       fileCountEl.textContent = names.length;
       fileListEl.innerHTML = "";
+      if (pendingNew) {
+        const row = document.createElement("div");
+        row.className = "file-item";
+        row.append(startInlineInput("script.py", commitCreate));
+        fileListEl.append(row);
+      }
       for (const name of names) {
         const row = document.createElement("div");
         row.className = "file-item" + (name === state.active ? " active" : "");
+        if (renamingFile === name) {
+          row.append(startInlineInput(name, (val) => commitRename(name, val)));
+          fileListEl.append(row);
+          continue;
+        }
         const label = document.createElement("span");
         label.className = "file-name";
         label.textContent = name;
