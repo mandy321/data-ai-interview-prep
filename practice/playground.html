@@ -119,7 +119,7 @@
 <body>
   <header>
     <div>
-      <h1>Python Playground <span style="color:var(--muted);font-weight:400;">— zero setup</span></h1>
+      <h1>Python Playground <span style="color:var(--muted);font-weight:400;">— zero setup</span> · <a href="https://github.com/mandy321/data-ai-interview-prep" style="font-size:13px;font-weight:500;color:#60a5fa;text-decoration:none;">← Roadmap</a></h1>
       <div id="status" class="status">Loading Python (Pyodide)...</div>
     </div>
     <div class="actions">
@@ -129,12 +129,17 @@
   </header>
 
   <div class="presets">
-    <button data-preset="day1">Day 1: Basics</button>
-    <button data-preset="day2">Day 2: If / Else</button>
-    <button data-preset="day3">Day 3: Loops</button>
-    <button data-preset="day4">Day 4: Functions</button>
-    <button data-preset="day5">Day 5: Lists &amp; Dicts</button>
-    <button data-preset="day6">Day 6: Warm-Up Test</button>
+    <button data-preset="basics">Basics</button>
+    <button data-preset="conditionals">If / Else</button>
+    <button data-preset="loops">Loops</button>
+    <button data-preset="functions">Functions</button>
+    <button data-preset="collections">Lists &amp; Dicts</button>
+    <button data-preset="strings">Strings</button>
+    <button data-preset="json">JSON</button>
+    <button data-preset="comprehensions">Comprehensions</button>
+    <button data-preset="oop">OOP</button>
+    <button data-preset="generators">Generators</button>
+    <button data-preset="warmup">Warm-Up Test</button>
     <button data-preset="blank">Blank</button>
   </div>
 
@@ -158,14 +163,14 @@
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js"></script>
   <script>
     const PRESETS = {
-      day1: `name = "Alex"
+      basics: `name = "Alex"
 days = 56
-print(f"Day 1 started! Goal: {days} days to Data + AI Engineer.")
+print(f"Welcome, {name}! Goal: {days} days to Data + AI Engineer.")
 print("Division:", 17 / 5)
 print("Floor div:", 17 // 5)
 print("Remainder:", 17 % 5)
 print("Power:", 2 ** 3)`,
-      day2: `score = 82
+      conditionals: `score = 82
 
 if score >= 90:
     print("A")
@@ -173,7 +178,7 @@ elif score >= 75:
     print("B")
 else:
     print("Keep going!")`,
-      day3: `# Mini logic drill: FizzBuzz (1 to 15)
+      loops: `# Mini logic drill: FizzBuzz (1 to 15)
 for i in range(1, 16):
     if i % 15 == 0:
         print("FizzBuzz")
@@ -183,12 +188,12 @@ for i in range(1, 16):
         print("Buzz")
     else:
         print(i)`,
-      day4: `def greet(name: str, role: str = "AI Engineer") -> str:
+      functions: `def greet(name: str, role: str = "AI Engineer") -> str:
     return f"Hi {name}, welcome to {role} prep!"
 
 print(greet("Alex"))
 print(greet("Alex", "Data Engineer"))`,
-      day5: `words = ["data", "sql", "data", "python", "sql", "data"]
+      collections: `words = ["data", "sql", "data", "python", "sql", "data"]
 counts = {}
 
 for w in words:
@@ -196,7 +201,42 @@ for w in words:
 
 print("Counts:", counts)
 print("Reversed list:", words[::-1])`,
-      day6: `def count_vowels(text: str) -> int:
+      strings: `raw = "  Python, SQL, RAG  "
+clean = [s.strip().lower() for s in raw.split(",")]
+print("Cleaned:", clean)
+print("Joined:", " | ".join(clean))
+print("Reversed:", "pipeline"[::-1])`,
+      json: `import json
+
+payload = '{"user": "Alex", "skills": ["Python", "SQL", "RAG"]}'
+data = json.loads(payload)
+print("Parsed skills:", data["skills"])
+print("Back to JSON:", json.dumps(data, indent=2))`,
+      comprehensions: `nums = [1, -2, 3, 4, -5, 6]
+squares = [x * x for x in nums if x > 0]
+lookup = {x: x * x for x in nums if x > 0}
+print("Positive squares:", squares)
+print("Dict lookup:", lookup)`,
+      oop: `from dataclasses import dataclass
+
+@dataclass
+class Chunk:
+    doc_id: str
+    text: str
+
+    def preview(self) -> str:
+        return f"[{self.doc_id}] {self.text[:25]}..."
+
+c = Chunk("doc-1", "RAG grounds LLM answers using retrieved context.")
+print(c.preview())`,
+      generators: `def stream_rows(n: int):
+    """Yield one row at a time — O(1) memory!"""
+    for i in range(1, n + 1):
+        yield {"row_id": i, "amount": i * 10}
+
+total = sum(row["amount"] for row in stream_rows(5))
+print("Streamed total:", total)`,
+      warmup: `def count_vowels(text: str) -> int:
     # TODO: return vowel count (a, e, i, o, u), case-insensitive
     pass
 
@@ -213,7 +253,7 @@ assert count_vowels("PYTHON") == 1
 assert first_unique([2, 3, 2, 4, 3, 5]) == 4
 assert first_unique([1, 1, 2, 2]) is None
 assert word_freq("Data data SQL python sql") == {"data": 2, "sql": 2, "python": 1}
-print("All Day 6 checks passed!")`,
+print("All warm-up checks passed!")`,
       blank: `# Write any Python here and press Cmd/Ctrl + Enter\n`
     };
 
@@ -224,7 +264,7 @@ print("All Day 6 checks passed!")`,
     const clearBtn = document.getElementById("clearBtn");
     const runtimeEl = document.getElementById("runtime");
 
-    codeEl.value = localStorage.getItem("ip_py_code") || PRESETS.day1;
+    codeEl.value = localStorage.getItem("ip_py_code") || PRESETS.basics;
     codeEl.addEventListener("input", () => localStorage.setItem("ip_py_code", codeEl.value));
 
     codeEl.addEventListener("keydown", (e) => {
