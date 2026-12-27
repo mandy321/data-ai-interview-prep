@@ -182,7 +182,7 @@
     .tab:hover { color: var(--text); }
     .tab.active {
       color: #ffffff;
-      background: var(--bg);
+      background: #1e1e1e;
       border-color: var(--border);
     }
     .tab-close {
@@ -213,31 +213,34 @@
     .CodeMirror {
       flex: 1;
       height: 100%;
-      background: var(--bg);
-      color: #e6e9f2;
+      background: #1e1e1e;
+      color: #d4d4d4;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 13.5px;
       line-height: 1.6;
     }
     .CodeMirror-gutters {
-      background: #10131b;
-      border-right: 1px solid var(--border);
+      background: #1e1e1e;
+      border-right: 1px solid #2b2b2b;
     }
-    .CodeMirror-linenumber { color: #717c96; padding: 0 10px 0 8px; }
-    .CodeMirror-cursor { border-left: 2px solid #60a5fa; }
-    .CodeMirror-selected { background: rgba(59, 130, 246, 0.3) !important; }
-    .cm-keyword { color: #c084fc; font-weight: 600; }
-    .cm-def { color: #60a5fa; }
-    .cm-builtin { color: #38bdf8; }
-    .cm-string, .cm-string-2 { color: #6ee7b7; }
-    .cm-number { color: #fbbf24; }
-    .cm-comment { color: #94a0b8; font-style: italic; }
-    .cm-operator { color: #cbd5e1; }
-    .cm-variable { color: #e6e9f2; }
-    .cm-variable-2 { color: #f9a8d4; }
-    .cm-meta { color: #fb923c; }
-    .cm-property { color: #93c5fd; }
-    .cm-matchingbracket { color: #fde68a !important; background: rgba(251, 191, 36, 0.2); border-radius: 3px; }
+    .CodeMirror-linenumber { color: #858585; padding: 0 10px 0 8px; }
+    .CodeMirror-cursor { border-left: 2px solid #aeafad; }
+    .CodeMirror-selected { background: #264f78 !important; }
+    /* Exact VS Code Dark+ / Dark Modern Python palette */
+    .cm-keyword { color: #c586c0; font-weight: 400; }
+    .cm-def { color: #dcdcaa; }
+    .cm-builtin { color: #4ec9b0; }
+    .cm-string, .cm-string-2 { color: #ce9178; }
+    .cm-number { color: #b5cea8; }
+    .cm-comment { color: #6a9955; font-style: italic; }
+    .cm-operator { color: #d4d4d4; }
+    .cm-variable { color: #9cdcfe; }
+    .cm-variable-2 { color: #9cdcfe; }
+    .cm-variable-3, .cm-type { color: #4ec9b0; }
+    .cm-meta { color: #dcdcaa; }
+    .cm-property { color: #9cdcfe; }
+    .cm-atom { color: #569cd6; }
+    .cm-matchingbracket { color: #d4d4d4 !important; background: rgba(0, 100, 0, 0.35); outline: 1px solid #888; border-radius: 2px; }
     textarea#code {
       flex: 1;
       width: 100%;
