@@ -7,16 +7,16 @@
 
 ---
 
-## Do This RIGHT NOW (Next 45 Minutes)
-- [ ] Watch the first 1–2 videos of [Data with Baraa — Free Python Course](https://www.youtube.com/playlist?list=PLNcg_FV9n7qZGfFl2ANI_zISzNp257Lwn) *(or [Automate Ch 1](https://automatetheboringstuff.com/))*
-- [ ] Open [Live Python Playground](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) in your browser *(zero setup Python runner — works offline/no venv!)*, press **Run**, then type 15–20 lines yourself *(or use [`practice/sandbox.ipynb`](practice/sandbox.ipynb))*
-- [ ] Close your laptop. You're officially started.
+## Quick Start
+- [ ] Run the live **RAG Mini-Demo** in the [Python Data & AI Scratchpad](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) *(Pyodide — zero setup)*
+- [ ] Pick your starting week below (Python → SQL/GCP → DSA → Applied AI / RAG)
+- [ ] Log missed DSA/SQL problems in [`mistake_log.md`](mistake_log.md) for `+3d` / `+14d` spaced repetition
 
 ---
 
 ## Your Linear 8-Week Checklist (One Step at a Time)
 
-### Week 1 — Python Reboot *(Rebuild muscle memory)*
+### Week 1 — Python Core Refresher *(Syntax & Fundamentals)*
 > **Pick ONE video course:** [Data with Baraa — Free Python Course](https://www.youtube.com/playlist?list=PLNcg_FV9n7qZGfFl2ANI_zISzNp257Lwn) *(fast & visual, DE-focused)* **OR** [Harvard CS50P](https://cs50.harvard.edu/python) *(deep rigor + auto-graded problem sets)*. Reading companion: [Automate the Boring Stuff (3rd Ed.)](https://automatetheboringstuff.com/) · Full notes: [`guides/1-python.md`](guides/1-python.md).
 - [ ] **Day 1:** [Variables & Types](https://realpython.com/python-variables/) · [Data Types](https://realpython.com/python-data-types/) · [`f""` Strings](https://realpython.com/python-f-strings/) · [Operators (`//`, `%`, `**`)](https://realpython.com/python-operators-expressions/) · [Try](practice/playground.html)
 - [ ] **Day 2:** [`if / elif / else`](https://realpython.com/python-conditional-statements/) · [`and / or / not`](https://realpython.com/python-boolean/) · [`is` vs `==`](https://realpython.com/python-is-identity-vs-equality/) · [Try](practice/playground.html)
@@ -24,8 +24,8 @@
 - [ ] **Day 4:** [`def` & Functions](https://realpython.com/defining-your-own-python-function/) · [Default Args & Returns](https://docs.python.org/3/tutorial/controlflow.html#defining-functions) · [`*args` / `**kwargs`](https://realpython.com/python-kwargs-and-args/) · [Scope (LEGB)](https://realpython.com/python-scope-legb-rule/) · [Try](practice/playground.html)
 - [ ] **Day 5:** [Lists & Slicing](https://realpython.com/python-lists-tuples/) · [Tuples](https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences) · [Sets](https://realpython.com/python-sets/) · [Shallow vs Deep Copy](https://realpython.com/copying-python-objects/) · [Try](practice/playground.html)
 - [ ] **Day 6:** [Dictionaries (`.get()`, `.items()`)](https://realpython.com/python-dicts/) · [Frequency Counting (`Counter`)](https://realpython.com/python-counter/) → **run [`practice/day01/day01_starter.py`](practice/day01/day01_starter.py)!**
-- [ ] **Day 7:** [Strings & Methods (`.strip/.split/.join`)](https://realpython.com/python-strings/) · [Full Basic Notes](guides/1-python.md#part-1-basic-python-rebuild-syntax-muscle-memory)
-- [ ] **Mini logic drills (10 min/day on Days 3–7, no Googling):** *FizzBuzz*, *reverse a string*, *find max in a list*, *count character frequencies*
+- [ ] **Day 7:** [Strings & Methods (`.strip/.split/.join`)](https://realpython.com/python-strings/) · [Core Python Notes](guides/1-python.md#part-1-core-python-fundamentals)
+- [ ] **Mini drills (10 min/day on Days 3–7):** *string parsing*, *frequency counting*, *deduplicating preserving order*, *list/dict transformations*
 
 ### Week 2 — Python for Data & AI + SQL Refresh
 - [ ] **Day 8:** [Files (`with open`)](https://realpython.com/read-write-files-python/) · [CSV (`DictReader`)](https://realpython.com/python-csv/) · [JSON (`loads`/`dumps`)](https://realpython.com/python-json/)
@@ -36,7 +36,7 @@
 
 ### Week 3 — Core SQL + Core DSA (Arrays & Hashing)
 - [ ] **SQL:** Start [LeetCode SQL 50](https://leetcode.com/studyplan/top-sql-50/) (do 3–4/day — focus on joins, `NULL` traps, `LEFT JOIN` filter placement) · [SQL Traps](guides/3-sql-and-de.md#classic-sql-traps)
-- [ ] **DSA (Python):** [NeetCode](https://neetcode.io/practice) — [Arrays & Hashing + Two Pointers](guides/2-dsa.md#part-1-foundations-basic--weeks-34-of-roadmap) (**start Easy-only + ugly brute force first**; only mix in Mediums once 5–6 Easys feel smooth; 25-min rule, log misses in [`mistake_log.md`](mistake_log.md))
+- [ ] **DSA (Python):** [NeetCode](https://neetcode.io/practice) — [Arrays & Hashing + Two Pointers](guides/2-dsa.md#part-1-foundations-basic--weeks-34-of-roadmap) (start with Easy warmups, brute force → optimize; 25-min rule, log misses in [`mistake_log.md`](mistake_log.md))
 - [ ] **Python API basics:** [`requests`](https://realpython.com/python-requests/) · [JSON](https://realpython.com/python-json/) · [Retries (`tenacity`)](https://tenacity.readthedocs.io/) · [FastAPI](https://fastapi.tiangolo.com/) · [Pydantic](https://docs.pydantic.dev/latest/) · [Notes](guides/6-ai-engineer.md#26-serving-layer-backend--deployment)
 
 ### Week 4 — SQL Window Functions + Applied AI Basics (LLMs & Structured Output)

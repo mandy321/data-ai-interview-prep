@@ -6,7 +6,7 @@
 Focused on **Applied AI / GenAI / Data + AI Engineer** roles (3–4 YoE).
 You do **NOT** need a PhD, calculus, or training transformers from scratch — companies hire you to **build reliable Python + data pipelines around LLMs** (which pairs directly with real **Python, SQL, and cloud** experience).
 
-> **How to use this page (beginner-friendly pace):** Don't read it top-to-bottom on Day 1.
+> **How to use this page (recommended pace):** Don't read it top-to-bottom on Day 1.
 > - **Weeks 1–3:** Read **only Section 0 (Analogies)** (5 min).
 > - **Weeks 4–6:** Work through **Section 2** & build **Section 3** (RAG + Text-to-SQL projects).
 > - **Weeks 7–8:** Skim **Section 4** and drill **Section 5 (25 Flashcards)** out loud.
