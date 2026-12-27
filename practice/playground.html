@@ -339,115 +339,10 @@
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js"></script>
   <script>
     const DEFAULT_FILES = {
-      "rag_demo.py": `"""Zero-dependency RAG retrieval demo (imports from helpers.py)."""
-from helpers import cosine, to_vec
-
-DOCS = [
-    ("sql-tuning", "Use EXPLAIN ANALYZE and composite indexes in leftmost prefix order."),
-    ("rag-chunking", "Split documents into 500-800 token chunks with 10-15% overlap for RAG."),
-    ("hybrid-search", "Combine BM25 keyword search with vector similarity using RRF."),
-    ("idempotency", "Use partition overwrites or MERGE upserts so pipeline reruns stay safe."),
-]
-
-def retrieve(query: str, top_k: int = 2):
-    q_vec = to_vec(query)
-    scored = [(cosine(q_vec, to_vec(text)), doc_id, text) for doc_id, text in DOCS]
-    return sorted(scored, reverse=True)[:top_k]
-
-if __name__ == "__main__":
-    query = "how to chunk documents for RAG"
-    print(f"Query: {query}\\n")
-    for score, doc_id, text in retrieve(query):
-        print(f"[{score:.3f}] {doc_id}: {text}")
-`,
-      "helpers.py": `"""Shared vector helpers — shows multi-file imports inside the browser IDE."""
-import math
-import re
-from collections import Counter
-
-def to_vec(text: str) -> Counter:
-    return Counter(re.findall(r"[a-z0-9]+", text.lower()))
-
-def cosine(a: Counter, b: Counter) -> float:
-    dot = sum(a[k] * b[k] for k in a if k in b)
-    mag = math.sqrt(sum(v * v for v in a.values())) * math.sqrt(sum(v * v for v in b.values()))
-    return dot / mag if mag else 0.0
-`,
-      "streaming.py": `"""Stream large CSV/event rows in O(1) memory using a generator."""
-def stream_orders(n: int):
-    for i in range(1, n + 1):
-        yield {"order_id": i, "amount": i * 25.5, "status": "paid" if i % 3 else "failed"}
-
-paid_total = 0.0
-paid_count = 0
-for row in stream_orders(10):
-    if row["status"] == "paid":
-        paid_total += row["amount"]
-        paid_count += 1
-
-print(f"Paid orders: {paid_count} | Revenue: {paid_total:.2f}")
-`,
-      "retry_decorator.py": `"""Exponential backoff retry decorator for flaky LLM / REST APIs."""
-import functools
-import time
-
-def retry(max_attempts: int = 3, base_delay: float = 0.1):
-    def decorator(fn):
-        @functools.wraps(fn)
-        def wrapper(*args, **kwargs):
-            for attempt in range(1, max_attempts + 1):
-                try:
-                    return fn(*args, **kwargs)
-                except RuntimeError as exc:
-                    if attempt == max_attempts:
-                        raise
-                    delay = base_delay * (2 ** (attempt - 1))
-                    print(f"Attempt {attempt} failed ({exc}); retrying in {delay:.1f}s...")
-                    time.sleep(delay)
-        return wrapper
-    return decorator
-
-calls = {"n": 0}
-
-@retry(max_attempts=3)
-def call_llm(prompt: str) -> str:
-    calls["n"] += 1
-    if calls["n"] < 3:
-        raise RuntimeError("429 rate limit")
-    return f"OK response for: {prompt}"
-
-print(call_llm("Summarize Q4 sales"))
-`,
-      "hash_dedup.py": `"""Incremental RAG / ETL change detection via SHA-256 content hashes."""
-import hashlib
-
-def content_hash(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
-
-existing = {
-    "policy-v1": content_hash("Returns allowed within 30 days."),
-    "faq-v1": content_hash("Support hours are 9am-6pm IST."),
-}
-
-incoming = {
-    "policy-v1": "Returns allowed within 14 days.",
-    "faq-v1": "Support hours are 9am-6pm IST.",
-    "sla-v1": "99.9% uptime SLA for enterprise.",
-}
-
-for doc_id, body in incoming.items():
-    h = content_hash(body)
-    if doc_id not in existing:
-        action = "INSERT & EMBED"
-    elif existing[doc_id] != h:
-        action = "RE-EMBED (staging -> swap)"
-    else:
-        action = "SKIP (unchanged)"
-    print(f"{doc_id:10s} | {h} | {action}")
-`,
+      "main.py": `# Write Python here and press ⌘/Ctrl + Enter to run.\n# Double-click a filename in Explorer to rename, or use + New / ↑ Upload for multi-file projects.\n\nprint("Python ready!")\n`,
     };
 
-    const STORE_KEY = "dai_py_ide_v1";
+    const STORE_KEY = "dai_py_ide_v2";
     const loadState = () => {
       try {
         const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
@@ -455,8 +350,8 @@ for doc_id, body in incoming.items():
       } catch (_) {}
       return {
         files: { ...DEFAULT_FILES },
-        openTabs: ["rag_demo.py", "helpers.py"],
-        active: "rag_demo.py",
+        openTabs: ["main.py"],
+        active: "main.py",
       };
     };
 

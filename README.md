@@ -8,7 +8,7 @@
 ---
 
 ## Quick Start
-- [ ] Run the live **RAG Mini-Demo** in the [Python Data & AI Scratchpad](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) *(Pyodide — zero setup)*
+- [ ] Open the live [Python Data & AI IDE](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) *(Pyodide — zero setup, multi-file, upload/download `.py`)*
 - [ ] Pick your starting week below (Python → SQL/GCP → DSA → Applied AI / RAG)
 - [ ] Log missed DSA/SQL problems in [`mistake_log.md`](mistake_log.md) for `+3d` / `+14d` spaced repetition
 
