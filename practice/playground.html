@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Python Data &amp; AI Scratchpad</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css" />
   <style>
     :root {
       --bg: #0f1117;
@@ -88,6 +89,37 @@
       font-size: 12px;
       color: var(--muted);
     }
+    .CodeMirror {
+      flex: 1;
+      height: auto;
+      min-height: 380px;
+      background: transparent;
+      color: #e6e9f2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      padding: 6px 0;
+    }
+    .CodeMirror-gutters {
+      background: #13161f;
+      border-right: 1px solid var(--border);
+    }
+    .CodeMirror-linenumber { color: #64708a; padding: 0 10px 0 8px; }
+    .CodeMirror-cursor { border-left: 2px solid #60a5fa; }
+    .CodeMirror-selected { background: rgba(59, 130, 246, 0.28) !important; }
+    .CodeMirror-activeline-background { background: rgba(255, 255, 255, 0.03); }
+    .cm-keyword { color: #c084fc; font-weight: 600; }
+    .cm-def { color: #60a5fa; }
+    .cm-builtin { color: #38bdf8; }
+    .cm-string, .cm-string-2 { color: #6ee7b7; }
+    .cm-number { color: #fbbf24; }
+    .cm-comment { color: #8b96ad; font-style: italic; }
+    .cm-operator { color: #cbd5e1; }
+    .cm-variable { color: #e6e9f2; }
+    .cm-variable-2 { color: #f9a8d4; }
+    .cm-meta { color: #fb923c; }
+    .cm-property { color: #93c5fd; }
+    .cm-matchingbracket { color: #fde68a !important; background: rgba(251, 191, 36, 0.2); border-radius: 3px; }
     textarea {
       flex: 1;
       width: 100%;
@@ -155,6 +187,9 @@
     </section>
   </main>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/edit/matchbrackets.min.js"></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js"></script>
   <script>
     const PRESETS = {
@@ -290,27 +325,52 @@ print(f"{c.citation()} {c.text}")`,
     const clearBtn = document.getElementById("clearBtn");
     const runtimeEl = document.getElementById("runtime");
 
-    codeEl.value = localStorage.getItem(STORE_KEY) || PRESETS.rag;
-    codeEl.addEventListener("input", () => localStorage.setItem(STORE_KEY, codeEl.value));
+    const initialCode = localStorage.getItem(STORE_KEY) || PRESETS.rag;
+    codeEl.value = initialCode;
 
-    codeEl.addEventListener("keydown", (e) => {
-      if (e.key === "Tab") {
-        e.preventDefault();
-        const start = codeEl.selectionStart;
-        const end = codeEl.selectionEnd;
-        codeEl.value = codeEl.value.slice(0, start) + "    " + codeEl.value.slice(end);
-        codeEl.selectionStart = codeEl.selectionEnd = start + 4;
-      } else if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-        e.preventDefault();
-        if (!runBtn.disabled) runCode();
-      }
-    });
+    const editor = window.CodeMirror
+      ? CodeMirror.fromTextArea(codeEl, {
+          mode: "python",
+          lineNumbers: true,
+          indentUnit: 4,
+          tabSize: 4,
+          indentWithTabs: false,
+          matchBrackets: true,
+          extraKeys: {
+            Tab: (cm) => cm.replaceSelection("    ", "end"),
+            "Cmd-Enter": () => { if (!runBtn.disabled) runCode(); },
+            "Ctrl-Enter": () => { if (!runBtn.disabled) runCode(); },
+          },
+        })
+      : null;
+
+    const getCode = () => (editor ? editor.getValue() : codeEl.value);
+    const setCode = (val) => {
+      if (editor) editor.setValue(val);
+      else codeEl.value = val;
+      localStorage.setItem(STORE_KEY, val);
+    };
+
+    if (editor) {
+      editor.on("change", () => localStorage.setItem(STORE_KEY, editor.getValue()));
+    } else {
+      codeEl.addEventListener("input", () => localStorage.setItem(STORE_KEY, codeEl.value));
+      codeEl.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = codeEl.selectionStart;
+          const end = codeEl.selectionEnd;
+          codeEl.value = codeEl.value.slice(0, start) + "    " + codeEl.value.slice(end);
+          codeEl.selectionStart = codeEl.selectionEnd = start + 4;
+        } else if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          e.preventDefault();
+          if (!runBtn.disabled) runCode();
+        }
+      });
+    }
 
     document.querySelectorAll("[data-preset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        codeEl.value = PRESETS[btn.dataset.preset];
-        localStorage.setItem(STORE_KEY, codeEl.value);
-      });
+      btn.addEventListener("click", () => setCode(PRESETS[btn.dataset.preset]));
     });
 
     clearBtn.addEventListener("click", () => {
@@ -325,6 +385,7 @@ print(f"{c.citation()} {c.text}")`,
         pyodide = await loadPyodide();
         statusEl.textContent = "Python ready ✓ (runs right in your browser)";
         statusEl.className = "status ready";
+        outputEl.textContent = "Click Run (or ⌘/Ctrl + Enter) to execute.";
         runBtn.disabled = false;
       } catch (err) {
         statusEl.textContent = "Failed to load Pyodide: " + err.message;
@@ -339,7 +400,7 @@ print(f"{c.citation()} {c.text}")`,
       pyodide.setStdout({ batched: (s) => { buf += s + "\n"; } });
       pyodide.setStderr({ batched: (s) => { buf += s + "\n"; } });
       try {
-        await pyodide.runPythonAsync(codeEl.value);
+        await pyodide.runPythonAsync(getCode());
         outputEl.textContent = buf || "(finished with no output)";
       } catch (err) {
         outputEl.className = "err";
