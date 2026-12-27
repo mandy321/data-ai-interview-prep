@@ -310,6 +310,16 @@
       color: var(--text);
     }
     pre#output.err { color: var(--err); }
+    .pkg-input {
+      width: 170px;
+      background: #1e1e1e;
+      color: #ffffff;
+      border: 1px solid var(--link);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 12.5px;
+      outline: none;
+    }
     .hidden { display: none; }
   </style>
 </head>
@@ -322,6 +332,8 @@
       <span id="status" class="status">Loading Python (Pyodide)...</span>
     </div>
     <div class="toolbar">
+      <input id="pkgInput" type="text" class="pkg-input hidden" placeholder="e.g. numpy, pandas" />
+      <button id="pkgBtn" disabled title="Install Python packages via micropip">+ Pkg</button>
       <button id="downloadBtn" title="Download active file (⌘/Ctrl + S)">↓ Save .py</button>
       <button id="runBtn" class="primary" disabled>▶ Run (⌘/Ctrl + Enter)</button>
     </div>
@@ -397,6 +409,8 @@
     const uploadBtn = document.getElementById("uploadBtn");
     const fileInput = document.getElementById("fileInput");
     const downloadBtn = document.getElementById("downloadBtn");
+    const pkgBtn = document.getElementById("pkgBtn");
+    const pkgInput = document.getElementById("pkgInput");
     const runtimeEl = document.getElementById("runtime");
     const sidebarEl = document.getElementById("sidebar");
     const workspaceEl = document.querySelector(".workspace");
@@ -670,6 +684,46 @@
       e.target.value = "";
     });
     downloadBtn.addEventListener("click", downloadActive);
+
+    let micropipReady = false;
+    async function installPackages(raw) {
+      const pkgs = raw.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean);
+      if (!pkgs.length || !pyodide) return;
+      pkgBtn.disabled = true;
+      pkgBtn.textContent = "Installing...";
+      outputEl.className = "";
+      outputEl.textContent = `Installing: ${pkgs.join(", ")} (via micropip)...\n`;
+      try {
+        if (!micropipReady) {
+          await pyodide.loadPackage("micropip");
+          micropipReady = true;
+        }
+        const micropip = pyodide.pyimport("micropip");
+        await micropip.install(pkgs);
+        outputEl.textContent += `✓ Installed: ${pkgs.join(", ")}\nYou can now import them in your Python files.`;
+      } catch (err) {
+        outputEl.className = "err";
+        outputEl.textContent += `Install failed: ${err}`;
+      } finally {
+        pkgBtn.textContent = "+ Pkg";
+        pkgBtn.disabled = !pyodide;
+        pkgInput.value = "";
+        pkgInput.classList.add("hidden");
+      }
+    }
+
+    pkgBtn.addEventListener("click", () => {
+      pkgInput.classList.toggle("hidden");
+      if (!pkgInput.classList.contains("hidden")) pkgInput.focus();
+    });
+    pkgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); installPackages(pkgInput.value); }
+      else if (e.key === "Escape") { pkgInput.classList.add("hidden"); pkgInput.value = ""; }
+    });
+    pkgInput.addEventListener("blur", () => {
+      if (!pkgInput.value.trim()) pkgInput.classList.add("hidden");
+    });
+
     clearBtn.addEventListener("click", () => {
       outputEl.className = "";
       outputEl.textContent = "";
@@ -694,6 +748,7 @@
         statusEl.textContent = "Python ready ✓";
         statusEl.className = "status ready";
         outputEl.textContent = "Ready — click Run to execute.";
+        pkgBtn.disabled = false;
         render();
       } catch (err) {
         statusEl.textContent = "Pyodide error: " + err.message;
