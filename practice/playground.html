@@ -43,8 +43,9 @@
     .brand h1 { font-size: 15px; font-weight: 700; white-space: nowrap; }
     .brand a { font-size: 12.5px; color: var(--link); text-decoration: none; white-space: nowrap; }
     .brand a:hover { text-decoration: underline; }
-    .status { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .status { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
     .status.ready { color: var(--ok); }
+    .status.err { color: var(--err); }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     button {
       background: var(--surface-2);
@@ -964,14 +965,29 @@ finally:
         pyodide = await loadPyodide();
         pyodide.FS.mkdirTree("/workspace");
         await pyodide.runPythonAsync("import sys, os\nif '/workspace' not in sys.path: sys.path.insert(0, '/workspace')\nos.chdir('/workspace')");
-        await seedSampleDb(false);
-        statusEl.textContent = "Python ready ✓";
+        statusEl.textContent = "Loading SQLite...";
+        let sqliteOk = false;
+        try {
+          await pyodide.loadPackage("sqlite3");
+          await seedSampleDb(false);
+          sqliteOk = true;
+        } catch (sqlErr) {
+          outputEl.className = "err";
+          outputEl.textContent = "SQLite failed to load (Python still works):\n" + String(sqlErr);
+        }
+        statusEl.textContent = sqliteOk ? "Python & SQL ready ✓" : "Python ready ✓";
         statusEl.className = "status ready";
-        outputEl.textContent = "Ready — click Run to execute, or click a sample SQLite table (employees / orders) in the sidebar!";
+        if (sqliteOk) {
+          outputEl.className = "";
+          outputEl.textContent = "Ready — click Run, or click a sample SQLite table (employees / orders) in the sidebar.";
+        }
         pkgBtn.disabled = false;
         render();
       } catch (err) {
-        statusEl.textContent = "Pyodide error: " + err.message;
+        statusEl.textContent = "Load error — see Output";
+        statusEl.className = "status err";
+        outputEl.className = "err";
+        outputEl.textContent = String(err);
       }
     }
 
@@ -1102,7 +1118,7 @@ finally:
         outputEl.className = "err";
         outputEl.textContent = (buf ? buf + "\n" : "") + String(err);
       } finally {
-        await refreshDbTables();
+        try { await refreshDbTables(); } catch (_) {}
         runtimeEl.textContent = `· ${(performance.now() - t0).toFixed(0)} ms`;
       }
     }
