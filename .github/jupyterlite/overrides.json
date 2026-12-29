@@ -3,6 +3,7 @@
     "theme": "JupyterLab Dark"
   },
   "@jupyterlab/notebook-extension:tracker": {
+    "autoStartDefaultKernel": true,
     "codeCellConfig": {
       "lineNumbers": true,
       "lineWrap": "on",
