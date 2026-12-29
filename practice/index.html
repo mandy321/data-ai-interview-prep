@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practice Hub — Python, SQL &amp; Notebooks</title>
+  <style>
+    :root {
+      --bg: #0d1016;
+      --surface: #141822;
+      --surface-hover: #1a1f2c;
+      --border: #262c3b;
+      --text: #e6e9f2;
+      --muted: #9aa3b8;
+      --link: #60a5fa;
+      --accent: #2563eb;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+    main {
+      width: 100%;
+      max-width: 640px;
+    }
+    header {
+      margin-bottom: 24px;
+    }
+    .back {
+      display: inline-block;
+      color: var(--link);
+      text-decoration: none;
+      font-size: 13.5px;
+      margin-bottom: 12px;
+    }
+    .back:hover { text-decoration: underline; }
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      min-height: 64px;
+    }
+    .card:hover, .card:focus-visible {
+      background: var(--surface-hover);
+      border-color: var(--link);
+      outline: none;
+    }
+    .card:active { transform: translateY(1px); }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ok);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+    .badge.secondary {
+      color: var(--link);
+      background: rgba(96, 165, 250, 0.12);
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .sublinks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 18px;
+      font-size: 13.5px;
+    }
+    .sublinks a {
+      color: var(--link);
+      text-decoration: none;
+      padding: 6px 0;
+    }
+    .sublinks a:hover { text-decoration: underline; }
+    @media (max-width: 480px) {
+      body { align-items: flex-start; padding-top: 20px; }
+      h1 { font-size: 21px; }
+      .card { padding: 16px; }
+      .card-top { flex-wrap: wrap; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="back" href="../">← 8-Week Roadmap</a>
+      <h1>Browser Practice Hub</h1>
+      <p class="subtitle">Zero-setup Python, SQL &amp; Jupyter notebooks — works on desktop and mobile.</p>
+    </header>
+
+    <div class="cards">
+      <a class="card" href="./playground.html">
+        <div class="card-top">
+          <span class="card-title">Python &amp; SQL Playground</span>
+          <span class="badge">Pyodide + SQLite</span>
+        </div>
+        <p class="card-desc">Multi-file editor with sample <code>employees</code> &amp; <code>orders</code> tables, upload/download, and package install.</p>
+      </a>
+
+      <a class="card" href="../jupyterlite/notebooks/index.html?path=sandbox.ipynb">
+        <div class="card-top">
+          <span class="card-title">JupyterLite Notebook</span>
+          <span class="badge secondary">Mobile-friendly</span>
+        </div>
+        <p class="card-desc">Blank cell-based Python notebook running in your browser via GitHub Pages (no account or setup).</p>
+      </a>
+
+      <a class="card" href="https://colab.research.google.com/github/mandy321/data-ai-interview-prep/blob/main/practice/sandbox.ipynb" target="_blank" rel="noopener noreferrer">
+        <div class="card-top">
+          <span class="card-title">Open in Google Colab</span>
+          <span class="badge secondary">Cloud kernel</span>
+        </div>
+        <p class="card-desc">Full CPython cloud runtime with Drive/GitHub save support.</p>
+      </a>
+    </div>
+
+    <div class="sublinks">
+      <a href="../jupyterlite/lab/index.html?path=sandbox.ipynb">Desktop JupyterLab (with <code>day01/</code>) ↗</a>
+      <a href="https://github.com/mandy321/data-ai-interview-prep" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+    </div>
+  </main>
+</body>
+</html>
