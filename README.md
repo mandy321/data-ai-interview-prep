@@ -88,11 +88,16 @@
 
 ## Optional Reference Shelf *(Open ONLY if you get stuck on a topic)*
 - [`mistake_log.md`](mistake_log.md) — Log DSA/SQL misses (`+3d` / `+14d` retries)
-- [`guides/6-ai-engineer.md`](guides/6-ai-engineer.md) — **Applied AI / GenAI guide** (RAG, Embeddings, Agents, Evals, Top 10 Qs)
+- [`guides/6-ai-engineer.md`](guides/6-ai-engineer.md) — **Applied AI / GenAI guide** (RAG, Embeddings, Agents, Evals, 25 Flashcards)
 - [`guides/7-swe-backend.md`](guides/7-swe-backend.md) — **Optional SWE / Backend extras** (LLD/SOLID, HLD, OS, Networking & AI for SWE)
-- [`guides/1-python.md`](guides/1-python.md) — Detailed Python topic checklist + Top 10 Qs
-- [`guides/2-dsa.md`](guides/2-dsa.md) — Big-O table + direct LeetCode links
-- [`guides/3-sql-and-de.md`](guides/3-sql-and-de.md) — SQL snippets + GCP + System Design blueprints
-- [`guides/4-linux.md`](guides/4-linux.md) — Bash & production debugging cheat sheet
+- [`guides/1-python.md`](guides/1-python.md) — Detailed Python topic checklist + 10 Flashcards
+- [`guides/2-dsa.md`](guides/2-dsa.md) — Big-O table, direct LeetCode links + 6 Flashcards
+- [`guides/3-sql-and-de.md`](guides/3-sql-and-de.md) — SQL snippets, GCP, System Design + 18 Flashcards
+- [`guides/4-linux.md`](guides/4-linux.md) — Bash & production debugging cheat sheet + 8 Flashcards
 - [`guides/5-behavioral.md`](guides/5-behavioral.md) — Intro, career break, STAR stories, project Q&A & resume tips
 - [`guides/cheatsheets.md`](guides/cheatsheets.md) — Bookmark hub of free cheatsheets & sandboxes
+
+---
+
+## License
+Released under the [MIT License](LICENSE).
