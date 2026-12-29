@@ -1,0 +1,65 @@
+name: Deploy Pages & JupyterLite
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build Jekyll site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+          cache-dependency-path: requirements-jupyterlite.txt
+
+      - name: Install JupyterLite dependencies
+        run: python -m pip install -r requirements-jupyterlite.txt
+
+      - name: Build JupyterLite
+        run: |
+          mkdir -p /tmp/jl_content
+          cp practice/sandbox.ipynb /tmp/jl_content/
+          cp -r practice/day01 /tmp/jl_content/
+          jupyter lite build --contents /tmp/jl_content --output-dir ./_site/jupyterlite
+          rm -f ./_site/requirements-jupyterlite.txt
+          touch ./_site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./_site
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
