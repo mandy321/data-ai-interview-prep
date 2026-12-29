@@ -41,7 +41,17 @@ jobs:
       - name: Build JupyterLite and assemble site
         run: |
           mkdir -p /tmp/jl_content dist/jupyterlite
-          cp practice/sandbox.ipynb /tmp/jl_content/notebook.ipynb
+          python3 - <<'PY'
+          import json
+          nb = json.load(open("practice/sandbox.ipynb", encoding="utf-8"))
+          nb["metadata"]["kernelspec"] = {
+              "display_name": "Python (Pyodide)",
+              "language": "python",
+              "name": "python",
+          }
+          with open("/tmp/jl_content/notebook.ipynb", "w", encoding="utf-8") as f:
+              json.dump(nb, f, indent=1)
+          PY
           cp .github/jupyterlite/overrides.json ./overrides.json
           jupyter lite build --contents /tmp/jl_content --output-dir ./dist/jupyterlite
           rm -f ./overrides.json
@@ -133,21 +143,82 @@ jobs:
           /* Mobile compatibility */
           @media (max-width: 780px) {
             html, body { max-width: 100vw; overflow-x: hidden; }
-            .jp-Toolbar { overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap !important; }
-            .jp-Toolbar-item button, .jp-Toolbar-item jp-button, .jp-ToolbarButtonComponent { min-height: 36px; min-width: 36px; }
-            .jp-Notebook { padding: 6px 4px 80px !important; }
-            .jp-Cell { padding-left: 2px !important; padding-right: 2px !important; }
-            .jp-InputPrompt, .jp-OutputPrompt {
+            .jp-NotebookPanel-toolbar, .jp-Toolbar {
+              min-height: 48px !important;
+              height: 48px !important;
+              align-items: center !important;
+              padding: 0 6px !important;
+              gap: 4px !important;
+              overflow-x: auto !important;
+              overflow-y: hidden !important;
+              -webkit-overflow-scrolling: touch;
+              flex-wrap: nowrap !important;
+            }
+            .jp-Toolbar-item {
+              height: 38px !important;
+              display: inline-flex !important;
+              align-items: center !important;
+              justify-content: center !important;
+              flex-shrink: 0 !important;
+            }
+            .jp-Toolbar-item button, .jp-Toolbar-item jp-button, .jp-ToolbarButtonComponent {
+              min-height: 36px !important;
               min-width: 36px !important;
-              width: 36px !important;
-              flex: 0 0 36px !important;
+            }
+            /* Hide redundant desktop clipboard icons on phones to keep Run front & center */
+            .jp-Toolbar-item[data-jp-item-name="cut"],
+            .jp-Toolbar-item[data-jp-item-name="copy"],
+            .jp-Toolbar-item[data-jp-item-name="paste"] {
+              display: none !important;
+            }
+            .jp-Toolbar-item[data-jp-item-name="run"] {
+              order: -1 !important;
+              height: 36px !important;
+              min-width: 74px !important;
+              padding: 0 12px 0 8px !important;
+              margin: 0 4px 0 0 !important;
+              gap: 4px !important;
+            }
+            .jp-Toolbar-item[data-jp-item-name="run"] jp-button {
+              min-width: 20px !important;
+              width: auto !important;
+              height: 36px !important;
+              padding: 0 !important;
+            }
+            .jp-Toolbar-item[data-jp-item-name="run"]::after {
+              content: "Run";
+              color: #ffffff;
+              font-size: 13px;
+              font-weight: 600;
+              line-height: 1;
+              white-space: nowrap;
+            }
+            .jp-Notebook { padding: 8px 4px 96px !important; width: 100% !important; box-sizing: border-box !important; }
+            .jp-Cell { margin: 0 !important; padding: 4px 2px !important; width: 100% !important; box-sizing: border-box !important; }
+            .jp-InputPrompt, .jp-OutputPrompt {
+              min-width: 32px !important;
+              width: 32px !important;
+              flex: 0 0 32px !important;
               padding: 4px 4px 0 0 !important;
               font-size: 11px !important;
             }
             .jp-Cell-inputArea, .jp-Cell-outputArea { max-width: 100%; overflow-x: auto; }
             .cm-editor, .cm-content, .jp-RenderedText pre, input, textarea { font-size: 16px !important; }
-            .lm-MenuBar { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-            .lm-MenuBar-content { flex-wrap: nowrap; }
+            .lm-MenuBar {
+              min-height: 36px !important;
+              height: 36px !important;
+              align-items: center !important;
+              overflow-x: auto !important;
+              -webkit-overflow-scrolling: touch;
+            }
+            .lm-MenuBar-content { flex-wrap: nowrap !important; align-items: center !important; }
+            .lm-MenuBar-item {
+              min-height: 34px !important;
+              display: inline-flex !important;
+              align-items: center !important;
+              padding: 0 10px !important;
+              font-size: 13px !important;
+            }
             .jp-SideBar { min-width: 34px !important; }
           }
           </style>

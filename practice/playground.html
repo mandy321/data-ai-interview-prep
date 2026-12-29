@@ -136,33 +136,6 @@
       font-size: 13px;
       line-height: 1;
     }
-    @media (max-width: 780px) {
-      body { height: auto; min-height: 100vh; overflow: auto; }
-      header { padding: 8px 10px; }
-      .brand h1 { font-size: 14px; }
-      .toolbar { width: 100%; justify-content: flex-start; }
-      .toolbar button { padding: 7px 10px; font-size: 12.5px; }
-      .workspace, .workspace.collapsed { grid-template-columns: 1fr; }
-      .workspace.collapsed .sidebar { display: none; }
-      .sidebar { max-height: none; overflow: visible; border-right: none !important; border-bottom: 1px solid var(--border); }
-      .file-list { max-height: 180px; }
-      .db-section { max-height: 180px; }
-      .side-hint { display: none; }
-      .editor-split { grid-template-columns: 1fr !important; grid-template-rows: minmax(320px, 55vh) minmax(200px, 32vh); }
-      .editor-bar { flex-wrap: wrap; height: auto; padding: 4px 8px 6px; gap: 6px; }
-      .tabs { width: 100%; padding-top: 2px; }
-      .editor-actions { width: 100%; flex-wrap: wrap; justify-content: flex-end; }
-      .editor-actions button { height: 34px; padding: 6px 11px; font-size: 12.5px; }
-      .editor-wrap { min-height: 0; overflow: hidden; border-bottom: 1px solid var(--border); }
-      .CodeMirror { font-size: 16px; }
-      .resizer { display: none; }
-      .inline-input, .pkg-input { font-size: 16px; }
-      .pkg-input { width: 100%; flex: 1 1 140px; }
-      .file-del { opacity: 0.75; padding: 4px 7px; }
-    }
-    @media (hover: none) {
-      .file-del { opacity: 0.75; }
-    }
 
     .sidebar {
       background: var(--surface);
@@ -462,6 +435,34 @@
       outline: none;
     }
     .hidden { display: none; }
+    @media (max-width: 780px) {
+      body { height: auto; min-height: 100vh; overflow: auto; }
+      header { padding: 8px 10px; }
+      .brand h1 { font-size: 14px; }
+      .toolbar { width: 100%; justify-content: flex-start; }
+      .toolbar button { padding: 7px 10px; font-size: 12.5px; }
+      .workspace, .workspace.collapsed { grid-template-columns: 1fr; }
+      .workspace.collapsed .sidebar { display: none; }
+      .sidebar { max-height: none; overflow: visible; border-right: none !important; border-bottom: 1px solid var(--border); }
+      .file-list { max-height: 180px; }
+      .db-section { max-height: 180px; }
+      .side-hint { display: none; }
+      .editor-split { grid-template-columns: 1fr !important; grid-template-rows: minmax(360px, 58vh) minmax(200px, 32vh); }
+      .editor-wrap { min-height: 0; overflow: hidden; border-bottom: 1px solid var(--border); }
+      .editor-bar { flex-wrap: wrap; height: auto; flex-shrink: 0; padding: 6px 10px 8px; gap: 8px; }
+      .tabs { width: 100%; height: auto; flex: none; padding-top: 2px; }
+      .editor-actions { width: 100%; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+      .editor-actions button { height: 38px; min-height: 38px; padding: 6px 13px; font-size: 13px; }
+      .editor-actions button.primary { padding: 6px 16px; }
+      .CodeMirror { font-size: 16px; }
+      .resizer { display: none; }
+      .inline-input, .pkg-input { font-size: 16px; }
+      .pkg-input { width: 100%; flex: 1 1 140px; }
+      .file-del { opacity: 0.75; padding: 4px 7px; }
+    }
+    @media (hover: none) {
+      .file-del { opacity: 0.75; }
+    }
   </style>
 </head>
 <body>
