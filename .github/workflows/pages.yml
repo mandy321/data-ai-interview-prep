@@ -41,19 +41,99 @@ jobs:
       - name: Build JupyterLite and assemble site
         run: |
           mkdir -p /tmp/jl_content dist/jupyterlite
-          cp practice/sandbox.ipynb /tmp/jl_content/
-          cp -r practice/day01 /tmp/jl_content/
+          cp practice/sandbox.ipynb /tmp/jl_content/notebook.ipynb
+          cp .github/jupyterlite/overrides.json ./overrides.json
           jupyter lite build --contents /tmp/jl_content --output-dir ./dist/jupyterlite
+          rm -f ./overrides.json
           python3 - <<'PY'
           from pathlib import Path
 
-          mobile_css = """
+          polish_css = """
           <style id="mobile-compat">
+          /* Unified dark IDE polish matching Python & SQL Playground */
+          .jp-ThemedContainer[data-jp-theme-light="false"] {
+            --jp-layout-color0: #0b0e14;
+            --jp-layout-color1: #11161f;
+            --jp-layout-color2: #171d29;
+            --jp-cell-editor-background: #141923;
+            --jp-cell-editor-active-background: #141923;
+            --jp-cell-editor-border-color: #232a38;
+            --jp-cell-editor-active-border-color: #3b82f6;
+            --jp-border-color1: #232a38;
+            --jp-border-color2: #1c2230;
+            --jp-toolbar-background: #11161f;
+            --jp-brand-color1: #2563eb;
+            --jp-accent-color1: #3b82f6;
+          }
+          /* Hide noisy checkpoint timestamp & soften trust chip */
+          .jp-Notebook-Header-checkpoint,
+          [class*="lastCheckpoint"],
+          [class*="Checkpoint"] { display: none !important; }
+          .jp-NotebookTrustedStatus { opacity: 0.6; font-size: 11px !important; }
+          /* Make the Run button obvious and crisp */
+          button[data-command="notebook:run-cell-and-select-next"],
+          button[data-command="notebook:run-cell"],
+          .jp-Toolbar-item button[title*="Run this cell"] {
+            background: #2563eb !important;
+            color: #ffffff !important;
+            border-radius: 6px !important;
+            padding: 0 10px !important;
+            min-width: 34px !important;
+            min-height: 28px !important;
+            transition: background 0.15s ease !important;
+          }
+          button[data-command="notebook:run-cell-and-select-next"]:hover,
+          button[data-command="notebook:run-cell"]:hover,
+          .jp-Toolbar-item button[title*="Run this cell"]:hover {
+            background: #1d4ed8 !important;
+          }
+          button[data-command="notebook:run-cell-and-select-next"] svg,
+          button[data-command="notebook:run-cell"] svg,
+          .jp-Toolbar-item button[title*="Run this cell"] svg {
+            fill: #ffffff !important;
+            color: #ffffff !important;
+          }
+          button[data-command="notebook:run-cell-and-select-next"] .jp-icon3[fill],
+          .jp-Toolbar-item button[title*="Run this cell"] .jp-icon3[fill] {
+            fill: #ffffff !important;
+          }
+          /* Crisp desktop hover tooltip showing Run shortcut */
+          @media (min-width: 781px) {
+            .jp-Toolbar, .jp-NotebookPanel-toolbar { overflow: visible !important; }
+            .jp-Toolbar-item button[title*="Run this cell"] { position: relative !important; }
+            .jp-Toolbar-item button[title*="Run this cell"]::after {
+              content: "Run · Shift + Enter";
+              position: absolute;
+              top: calc(100% + 7px);
+              left: 50%;
+              transform: translateX(-50%) translateY(-2px);
+              padding: 4px 8px;
+              border-radius: 6px;
+              background: #05070b;
+              border: 1px solid #30363d;
+              color: #f0f6fc;
+              font-size: 11.5px;
+              font-weight: 500;
+              white-space: nowrap;
+              box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+              opacity: 0;
+              pointer-events: none;
+              transition: opacity 0.14s ease, transform 0.14s ease;
+              z-index: 10000;
+            }
+            .jp-Toolbar-item button[title*="Run this cell"]:hover::after {
+              opacity: 1;
+              transform: translateX(-50%) translateY(0);
+            }
+          }
+          /* Clean active cell accent */
+          .jp-Cell.jp-mod-active .jp-Collapser { background: #3b82f6 !important; }
+          /* Mobile compatibility */
           @media (max-width: 780px) {
             html, body { max-width: 100vw; overflow-x: hidden; }
             .jp-Toolbar { overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap !important; }
-            .jp-Toolbar-item button, .jp-ToolbarButtonComponent { min-height: 36px; min-width: 34px; }
-            .jp-Notebook { padding: 4px 2px 80px !important; }
+            .jp-Toolbar-item button, .jp-ToolbarButtonComponent { min-height: 36px; min-width: 36px; }
+            .jp-Notebook { padding: 6px 4px 80px !important; }
             .jp-Cell { padding-left: 2px !important; padding-right: 2px !important; }
             .jp-InputPrompt, .jp-OutputPrompt {
               min-width: 36px !important;
@@ -76,7 +156,7 @@ jobs:
               if p.exists():
                   html = p.read_text(encoding="utf-8")
                   if 'id="mobile-compat"' not in html and "</head>" in html:
-                      p.write_text(html.replace("</head>", mobile_css, 1), encoding="utf-8")
+                      p.write_text(html.replace("</head>", polish_css, 1), encoding="utf-8")
           PY
           cp -r --no-preserve=mode,ownership ./_site/. ./dist/
           rm -f ./dist/requirements-jupyterlite.txt

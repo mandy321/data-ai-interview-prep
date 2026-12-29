@@ -7,16 +7,17 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css" />
   <style>
     :root {
-      --bg: #0d1016;
-      --surface: #141822;
-      --surface-2: #1a1f2c;
-      --border: #262c3b;
-      --text: #e6e9f2;
-      --muted: #9aa3b8;
+      --bg: #0b0e14;
+      --surface: #11161f;
+      --surface-2: #171d29;
+      --editor-bg: #141923;
+      --border: #232a38;
+      --text: #e6edf3;
+      --muted: #8b949e;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
       --link: #60a5fa;
-      --ok: #34d399;
+      --ok: #3fb950;
       --err: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,19 +35,72 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 10px;
-      padding: 10px 14px;
+      gap: 8px 12px;
+      padding: 8px 14px;
+      min-height: 46px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
-    .brand h1 { font-size: 15px; font-weight: 700; white-space: nowrap; }
-    .brand a { font-size: 12.5px; color: var(--link); text-decoration: none; white-space: nowrap; }
-    .brand a:hover { text-decoration: underline; }
-    .status { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+    .brand h1 { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+    .brand a { font-size: 12.5px; color: var(--muted); text-decoration: none; white-space: nowrap; transition: color 0.15s; }
+    .brand a:hover { color: var(--link); }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+    .status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex: 0 0 7px;
+    }
     .status.ready { color: var(--ok); }
+    .status.ready::before { background: var(--ok); box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.16); }
     .status.err { color: var(--err); }
-    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .status.err::before { background: var(--err); }
+    .toolbar { display: flex; align-items: center; gap: 8px; }
+    .tip { position: relative; }
+    .tip::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(100% + 7px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-2px);
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: #05070b;
+      border: 1px solid #30363d;
+      color: #f0f6fc;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      z-index: 40;
+    }
+    .tip.tip-right::after { left: auto; right: 0; transform: translateY(-2px); }
+    .tip:hover::after, .tip:focus-visible::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .tip.tip-right:hover::after, .tip.tip-right:focus-visible::after {
+      transform: translateY(0);
+    }
+    @media (hover: none) {
+      .tip::after { display: none; }
+    }
     button {
       background: var(--surface-2);
       color: var(--text);
@@ -95,7 +149,12 @@
       .db-section { max-height: 180px; }
       .side-hint { display: none; }
       .editor-split { grid-template-columns: 1fr !important; grid-template-rows: minmax(320px, 55vh) minmax(200px, 32vh); }
+      .editor-bar { flex-wrap: wrap; height: auto; padding: 4px 8px 6px; gap: 6px; }
+      .tabs { width: 100%; padding-top: 2px; }
+      .editor-actions { width: 100%; flex-wrap: wrap; justify-content: flex-end; }
+      .editor-actions button { height: 34px; padding: 6px 11px; font-size: 12.5px; }
       .editor-wrap { min-height: 0; overflow: hidden; border-bottom: 1px solid var(--border); }
+      .CodeMirror { font-size: 16px; }
       .resizer { display: none; }
       .inline-input, .pkg-input { font-size: 16px; }
       .pkg-input { width: 100%; flex: 1 1 140px; }
@@ -224,20 +283,50 @@
       min-width: 0;
       min-height: 0;
     }
-    .tabs {
+    .editor-bar {
       display: flex;
       align-items: center;
-      gap: 2px;
-      padding: 6px 8px 0;
+      justify-content: space-between;
+      gap: 8px;
+      height: 40px;
+      padding: 0 10px 0 6px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
+    }
+    .tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 100%;
+      padding-top: 6px;
       overflow-x: auto;
+      min-width: 0;
+      flex: 1;
+    }
+    .editor-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .editor-actions button {
+      padding: 4px 10px;
+      font-size: 12px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .editor-actions button.primary {
+      padding: 4px 13px;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
     .tab {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 12px;
+      padding: 6px 12px;
       font-size: 12.5px;
       color: var(--muted);
       background: transparent;
@@ -250,7 +339,7 @@
     .tab:hover { color: var(--text); }
     .tab.active {
       color: #ffffff;
-      background: #1e1e1e;
+      background: var(--editor-bg);
       border-color: var(--border);
     }
     .tab-close {
@@ -281,22 +370,23 @@
       flex-direction: column;
       min-width: 0;
       min-height: 0;
-      background: #1e1e1e;
+      background: var(--editor-bg);
     }
     .CodeMirror {
       flex: 1;
       height: 100%;
-      background: #1e1e1e;
+      background: var(--editor-bg);
       color: #d4d4d4;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 13.5px;
       line-height: 1.6;
     }
+    .CodeMirror-lines { padding: 10px 0; }
     .CodeMirror-gutters {
-      background: #1e1e1e;
-      border-right: 1px solid #2b2b2b;
+      background: var(--editor-bg);
+      border-right: 1px solid #1e2533;
     }
-    .CodeMirror-linenumber { color: #858585; padding: 0 10px 0 8px; }
+    .CodeMirror-linenumber { color: #5f6b7d; padding: 0 12px 0 10px; }
     .CodeMirror-cursor { border-left: 2px solid #aeafad; }
     .CodeMirror-selected { background: #264f78 !important; }
     /* Exact VS Code Dark+ / Dark Modern Python palette (overrides .cm-s-default!) */
@@ -337,15 +427,18 @@
       background: var(--surface);
     }
     .console-head {
-      padding: 9px 12px;
+      height: 40px;
+      padding: 0 12px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       color: var(--muted);
     }
-    .console-head button { padding: 3px 8px; font-size: 12px; }
+    .console-head button { padding: 3px 9px; font-size: 12px; font-weight: 500; letter-spacing: 0; }
     pre#output {
       flex: 1;
       padding: 12px 14px;
@@ -374,17 +467,14 @@
 <body>
   <header>
     <div class="brand">
-      <button id="toggleSidebarBtn" class="icon-btn" title="Toggle Explorer sidebar">☰</button>
+      <button id="toggleSidebarBtn" class="icon-btn tip" data-tooltip="Toggle Explorer" title="Toggle Explorer sidebar">☰</button>
       <h1>Python &amp; SQL Playground</h1>
-      <a href="https://github.com/mandy321/data-ai-interview-prep">← Roadmap</a>
-      <a href="https://console.cloud.google.com/bigquery" target="_blank" rel="noopener noreferrer" title="Free BigQuery Sandbox (no credit card)">BigQuery Sandbox ↗</a>
-      <span id="status" class="status">Loading Python (Pyodide)...</span>
+      <a href="./">Hub</a>
+      <a href="https://github.com/mandy321/data-ai-interview-prep">Roadmap</a>
+      <a href="https://console.cloud.google.com/bigquery" target="_blank" rel="noopener noreferrer" title="Free BigQuery Sandbox (no credit card)">BigQuery ↗</a>
     </div>
     <div class="toolbar">
-      <input id="pkgInput" type="text" class="pkg-input hidden" placeholder="e.g. numpy, pandas" />
-      <button id="pkgBtn" disabled title="Install Python packages via micropip">+ Pkg</button>
-      <button id="downloadBtn" title="Download active file (⌘/Ctrl + S)">↓ Save .py</button>
-      <button id="runBtn" class="primary" disabled>▶ Run (⌘/Ctrl + Enter)</button>
+      <span id="status" class="status">Loading Python...</span>
     </div>
   </header>
 
@@ -414,16 +504,24 @@
     </aside>
 
     <div class="main-pane">
-      <div class="tabs" id="tabs"></div>
       <div class="editor-split" id="editorSplit">
         <div class="editor-wrap">
+          <div class="editor-bar">
+            <div class="tabs" id="tabs"></div>
+            <div class="editor-actions">
+              <input id="pkgInput" type="text" class="pkg-input hidden" placeholder="e.g. numpy, pandas" />
+              <button id="pkgBtn" class="tip" data-tooltip="Install package (micropip)" disabled title="Install Python packages via micropip">+ Pkg</button>
+              <button id="downloadBtn" class="tip" data-tooltip="Save file (⌘/Ctrl + S)" title="Download active file (⌘/Ctrl + S)">↓ Save .py</button>
+              <button id="runBtn" class="primary tip tip-right" data-tooltip="Run (⌘/Ctrl + Enter)" disabled title="Run (⌘/Ctrl + Enter)">▶ Run</button>
+            </div>
+          </div>
           <textarea id="code" spellcheck="false"></textarea>
         </div>
         <div class="resizer" id="resizer" title="Drag to resize Output pane"></div>
         <div class="console-wrap">
           <div class="console-head">
             <span>OUTPUT <span id="runtime"></span></span>
-            <button id="clearBtn">Clear</button>
+            <button id="clearBtn" class="tip tip-right" data-tooltip="Clear output" title="Clear output">Clear</button>
           </div>
           <pre id="output">Loading WebAssembly Python runtime...</pre>
         </div>
@@ -438,7 +536,7 @@
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js"></script>
   <script>
     const DEFAULT_FILES = {
-      "main.py": `# Write Python here and press ⌘/Ctrl + Enter to run.\n# Double-click a filename in Explorer to rename, or use + New / ↑ Upload for multi-file projects.\n\nprint("Python ready!")\n`,
+      "main.py": `print("Hello, world!")\n`,
     };
 
     const STORE_KEY = "dai_py_ide_v2";
@@ -527,10 +625,19 @@
       saveLayout();
     });
 
+    const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+    const runShortcut = isMac ? "⌘ + Enter" : "Ctrl + Enter";
+    const saveShortcut = isMac ? "⌘ + S" : "Ctrl + S";
+    runBtn.dataset.tooltip = `Run · ${runShortcut}`;
+    runBtn.title = `Run (${runShortcut})`;
+    downloadBtn.dataset.tooltip = `Save · ${saveShortcut}`;
+    downloadBtn.title = `Save (${saveShortcut})`;
+
     const editor = window.CodeMirror
       ? CodeMirror.fromTextArea(codeEl, {
           mode: "python",
           lineNumbers: true,
+          lineWrapping: true,
           indentUnit: 4,
           tabSize: 4,
           indentWithTabs: false,
@@ -539,6 +646,7 @@
             Tab: (cm) => cm.replaceSelection("    ", "end"),
             "Cmd-Enter": () => { if (!runBtn.disabled) runCode(); },
             "Ctrl-Enter": () => { if (!runBtn.disabled) runCode(); },
+            "Shift-Enter": () => { if (!runBtn.disabled) runCode(); },
             "Cmd-S": () => downloadActive(),
             "Ctrl-S": () => downloadActive(),
           },
@@ -992,11 +1100,11 @@ finally:
           outputEl.className = "err";
           outputEl.textContent = "SQLite failed to load (Python still works):\n" + String(sqlErr);
         }
-        statusEl.textContent = sqliteOk ? "Python & SQL ready ✓" : "Python ready ✓";
+        statusEl.textContent = sqliteOk ? "Python & SQL ready" : "Python ready";
         statusEl.className = "status ready";
         if (sqliteOk) {
           outputEl.className = "";
-          outputEl.textContent = "Ready — click Run, or click a sample SQLite table (employees / orders) in the sidebar.";
+          outputEl.textContent = `Ready — press ${runShortcut} or click Run.`;
         }
         pkgBtn.disabled = false;
         render();
