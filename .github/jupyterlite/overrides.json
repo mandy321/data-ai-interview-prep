@@ -2,6 +2,9 @@
   "@jupyterlab/apputils-extension:themes": {
     "theme": "JupyterLab Dark"
   },
+  "@jupyterlab/apputils-extension:kernels-settings": {
+    "kernelInfoTimeout": 15000
+  },
   "@jupyterlab/notebook-extension:tracker": {
     "autoStartDefaultKernel": true,
     "codeCellConfig": {
