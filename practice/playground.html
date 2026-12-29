@@ -34,12 +34,12 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px 10px;
       padding: 10px 14px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
     .brand h1 { font-size: 15px; font-weight: 700; white-space: nowrap; }
     .brand a { font-size: 12.5px; color: var(--link); text-decoration: none; white-space: nowrap; }
     .brand a:hover { text-decoration: underline; }
@@ -84,11 +84,25 @@
     }
     @media (max-width: 780px) {
       body { height: auto; min-height: 100vh; overflow: auto; }
+      header { padding: 8px 10px; }
+      .brand h1 { font-size: 14px; }
+      .toolbar { width: 100%; justify-content: flex-start; }
+      .toolbar button { padding: 7px 10px; font-size: 12.5px; }
       .workspace, .workspace.collapsed { grid-template-columns: 1fr; }
       .workspace.collapsed .sidebar { display: none; }
-      .sidebar { max-height: 200px; border-right: none !important; border-bottom: 1px solid var(--border); }
-      .editor-split { grid-template-columns: 1fr !important; grid-template-rows: 360px 220px; }
+      .sidebar { max-height: none; overflow: visible; border-right: none !important; border-bottom: 1px solid var(--border); }
+      .file-list { max-height: 180px; }
+      .db-section { max-height: 180px; }
+      .side-hint { display: none; }
+      .editor-split { grid-template-columns: 1fr !important; grid-template-rows: minmax(320px, 55vh) minmax(200px, 32vh); }
+      .editor-wrap { min-height: 0; overflow: hidden; border-bottom: 1px solid var(--border); }
       .resizer { display: none; }
+      .inline-input, .pkg-input { font-size: 16px; }
+      .pkg-input { width: 100%; flex: 1 1 140px; }
+      .file-del { opacity: 0.75; padding: 4px 7px; }
+    }
+    @media (hover: none) {
+      .file-del { opacity: 0.75; }
     }
 
     .sidebar {
@@ -473,8 +487,11 @@
     })();
     const saveLayout = () => localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
 
-    if (layout.collapsed) workspaceEl.classList.add("collapsed");
-    if (layout.outputWidth) {
+    const isMobile = window.matchMedia("(max-width: 780px)").matches;
+    if (layout.collapsed || (layout.collapsed === undefined && isMobile)) {
+      workspaceEl.classList.add("collapsed");
+    }
+    if (layout.outputWidth && !isMobile) {
       editorSplitEl.style.gridTemplateColumns = `1fr 6px ${layout.outputWidth}px`;
     }
 

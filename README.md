@@ -3,7 +3,7 @@
 **Target Role:** Data Engineer · Applied AI / GenAI Engineer (Python + SQL + GCP + LLMs/RAG)
 **Rule #1:** This is the **ONLY** file you need to follow every day. Check one box at a time. Don't jump between guides.
 
-**Quick Jump:** [Python & SQL Playground](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) · [Notebook](practice/sandbox.ipynb) · [Mistake Log](mistake_log.md) · [Python](guides/1-python.md) · [DSA](guides/2-dsa.md) · [SQL & DE](guides/3-sql-and-de.md) · [Linux](guides/4-linux.md) · [Behavioral](guides/5-behavioral.md) · [AI Engineer](guides/6-ai-engineer.md) · [Cheatsheets](guides/cheatsheets.md)
+**Quick Jump:** [Python & SQL Playground](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) · [Notebook](practice/sandbox.ipynb) · [Mistake Log](mistake_log.md) · [Python](guides/1-python.md) · [DSA](guides/2-dsa.md) · [SQL & DE](guides/3-sql-and-de.md) · [Linux](guides/4-linux.md) · [Behavioral](guides/5-behavioral.md) · [AI Engineer](guides/6-ai-engineer.md) · [SWE/Backend](guides/7-swe-backend.md) · [Cheatsheets](guides/cheatsheets.md)
 
 ---
 
@@ -89,6 +89,7 @@
 ## Optional Reference Shelf *(Open ONLY if you get stuck on a topic)*
 - [`mistake_log.md`](mistake_log.md) — Log DSA/SQL misses (`+3d` / `+14d` retries)
 - [`guides/6-ai-engineer.md`](guides/6-ai-engineer.md) — **Applied AI / GenAI guide** (RAG, Embeddings, Agents, Evals, Top 10 Qs)
+- [`guides/7-swe-backend.md`](guides/7-swe-backend.md) — **Optional SWE / Backend extras** (LLD/SOLID, HLD, OS, Networking & AI for SWE)
 - [`guides/1-python.md`](guides/1-python.md) — Detailed Python topic checklist + Top 10 Qs
 - [`guides/2-dsa.md`](guides/2-dsa.md) — Big-O table + direct LeetCode links
 - [`guides/3-sql-and-de.md`](guides/3-sql-and-de.md) — SQL snippets + GCP + System Design blueprints
