@@ -46,7 +46,10 @@ jobs:
           jupyter lite build --contents /tmp/jl_content --output-dir ./dist/jupyterlite
           rm -f ./overrides.json
           python3 - <<'PY'
+          import os
           from pathlib import Path
+
+          build_id = os.environ.get("GITHUB_SHA", "dev")[:12]
 
           polish_css = """
           <style id="mobile-compat">
@@ -70,38 +73,37 @@ jobs:
           [class*="lastCheckpoint"],
           [class*="Checkpoint"] { display: none !important; }
           .jp-NotebookTrustedStatus { opacity: 0.6; font-size: 11px !important; }
-          /* Make the Run button obvious and crisp */
-          button[data-command="notebook:run-cell-and-select-next"],
-          button[data-command="notebook:run-cell"],
-          .jp-Toolbar-item button[title*="Run this cell"] {
+          /* Style JupyterLab 4 / Notebook 7 <jp-button> Run control as a crisp blue pill */
+          .jp-Toolbar-item[data-jp-item-name="run"] {
             background: #2563eb !important;
-            color: #ffffff !important;
             border-radius: 6px !important;
-            padding: 0 10px !important;
-            min-width: 34px !important;
-            min-height: 28px !important;
+            margin: 0 4px !important;
             transition: background 0.15s ease !important;
+            position: relative !important;
+            overflow: visible !important;
           }
-          button[data-command="notebook:run-cell-and-select-next"]:hover,
-          button[data-command="notebook:run-cell"]:hover,
-          .jp-Toolbar-item button[title*="Run this cell"]:hover {
+          .jp-Toolbar-item[data-jp-item-name="run"]:hover {
             background: #1d4ed8 !important;
           }
-          button[data-command="notebook:run-cell-and-select-next"] svg,
-          button[data-command="notebook:run-cell"] svg,
-          .jp-Toolbar-item button[title*="Run this cell"] svg {
-            fill: #ffffff !important;
+          .jp-Toolbar-item[data-jp-item-name="run"] jp-button,
+          .jp-Toolbar-item[data-jp-item-name="run"] button {
+            background: transparent !important;
+            --neutral-fill-stealth-rest: transparent;
+            --neutral-fill-stealth-hover: transparent;
+            --neutral-fill-stealth-active: transparent;
+            min-width: 34px !important;
+            height: 28px !important;
             color: #ffffff !important;
           }
-          button[data-command="notebook:run-cell-and-select-next"] .jp-icon3[fill],
-          .jp-Toolbar-item button[title*="Run this cell"] .jp-icon3[fill] {
+          .jp-Toolbar-item[data-jp-item-name="run"] svg,
+          .jp-Toolbar-item[data-jp-item-name="run"] svg path {
             fill: #ffffff !important;
+            color: #ffffff !important;
           }
           /* Crisp desktop hover tooltip showing Run shortcut */
           @media (min-width: 781px) {
-            .jp-Toolbar, .jp-NotebookPanel-toolbar { overflow: visible !important; }
-            .jp-Toolbar-item button[title*="Run this cell"] { position: relative !important; }
-            .jp-Toolbar-item button[title*="Run this cell"]::after {
+            .jp-Toolbar, .jp-NotebookPanel-toolbar, .jp-MainAreaWidget > .jp-Toolbar { overflow: visible !important; }
+            .jp-Toolbar-item[data-jp-item-name="run"]::after {
               content: "Run · Shift + Enter";
               position: absolute;
               top: calc(100% + 7px);
@@ -121,7 +123,7 @@ jobs:
               transition: opacity 0.14s ease, transform 0.14s ease;
               z-index: 10000;
             }
-            .jp-Toolbar-item button[title*="Run this cell"]:hover::after {
+            .jp-Toolbar-item[data-jp-item-name="run"]:hover::after {
               opacity: 1;
               transform: translateX(-50%) translateY(0);
             }
@@ -132,7 +134,7 @@ jobs:
           @media (max-width: 780px) {
             html, body { max-width: 100vw; overflow-x: hidden; }
             .jp-Toolbar { overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap !important; }
-            .jp-Toolbar-item button, .jp-ToolbarButtonComponent { min-height: 36px; min-width: 36px; }
+            .jp-Toolbar-item button, .jp-Toolbar-item jp-button, .jp-ToolbarButtonComponent { min-height: 36px; min-width: 36px; }
             .jp-Notebook { padding: 6px 4px 80px !important; }
             .jp-Cell { padding-left: 2px !important; padding-right: 2px !important; }
             .jp-InputPrompt, .jp-OutputPrompt {
@@ -151,12 +153,26 @@ jobs:
           </style>
           </head>"""
 
+          cache_refresh = f"""if (localStorage.getItem('jl_build_id') !== '{build_id}') {{
+            try {{
+              await Promise.all([
+                fetch('../jupyter-lite.json', {{ cache: 'reload' }}),
+                fetch('../api/contents/all.json', {{ cache: 'reload' }}),
+              ]);
+              localStorage.setItem('jl_build_id', '{build_id}');
+            }} catch (_) {{}}
+          }}
+          await import("""
+
           for rel in ("dist/jupyterlite/notebooks/index.html", "dist/jupyterlite/lab/index.html"):
               p = Path(rel)
               if p.exists():
                   html = p.read_text(encoding="utf-8")
                   if 'id="mobile-compat"' not in html and "</head>" in html:
-                      p.write_text(html.replace("</head>", polish_css, 1), encoding="utf-8")
+                      html = html.replace("</head>", polish_css, 1)
+                  if "jl_build_id" not in html and "await import(" in html:
+                      html = html.replace("await import(", cache_refresh, 1)
+                  p.write_text(html, encoding="utf-8")
           PY
           cp -r --no-preserve=mode,ownership ./_site/. ./dist/
           rm -f ./dist/requirements-jupyterlite.txt
