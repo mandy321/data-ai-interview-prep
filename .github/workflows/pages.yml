@@ -78,16 +78,22 @@ jobs:
             --jp-brand-color1: #2563eb;
             --jp-accent-color1: #3b82f6;
           }
-          /* Hide noisy checkpoint timestamp & soften trust chip */
+          /* Hide noisy checkpoint timestamp, redundant interface switcher, & soften trust chip */
           .jp-Notebook-Header-checkpoint,
           [class*="lastCheckpoint"],
-          [class*="Checkpoint"] { display: none !important; }
+          [class*="Checkpoint"],
+          .jp-Toolbar-item[data-jp-item-name="interfaceSwitcher"],
+          .jp-nb-interface-switcher-button { display: none !important; }
           .jp-NotebookTrustedStatus { opacity: 0.6; font-size: 11px !important; }
           /* Style JupyterLab 4 / Notebook 7 <jp-button> Run control as a crisp blue pill */
           .jp-Toolbar-item[data-jp-item-name="run"] {
             background: #2563eb !important;
             border-radius: 6px !important;
             margin: 0 4px !important;
+            height: 30px !important;
+            align-self: center !important;
+            display: inline-flex !important;
+            align-items: center !important;
             transition: background 0.15s ease !important;
             position: relative !important;
             overflow: visible !important;

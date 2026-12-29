@@ -8,7 +8,7 @@
 ---
 
 ## Quick Start
-- [ ] Open the [Browser Practice Hub](https://mandy321.github.io/data-ai-interview-prep/practice/) — choose [Python & SQL Playground](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) *(Pyodide + SQLite)*, [JupyterLite Notebook](https://mandy321.github.io/data-ai-interview-prep/jupyterlite/notebooks/index.html?path=notebook.ipynb&kernel=python) *(blank, mobile-friendly)*, [Desktop JupyterLab](https://mandy321.github.io/data-ai-interview-prep/jupyterlite/lab/index.html?path=notebook.ipynb), or [Google Colab](https://colab.research.google.com/github/mandy321/data-ai-interview-prep/blob/main/practice/sandbox.ipynb)
+- [ ] Open the [Browser Practice Hub](https://mandy321.github.io/data-ai-interview-prep/practice/) — choose [Python & SQL Playground](https://mandy321.github.io/data-ai-interview-prep/practice/playground.html) *(Pyodide + SQLite)*, [JupyterLite Notebook](https://mandy321.github.io/data-ai-interview-prep/jupyterlite/notebooks/index.html?path=notebook.ipynb&kernel=python) *(blank, laptop & mobile)*, or [Google Colab](https://colab.research.google.com/github/mandy321/data-ai-interview-prep/blob/main/practice/sandbox.ipynb)
 - [ ] Pick your starting week below (Python → SQL/GCP → DSA → Applied AI / RAG)
 - [ ] Log missed DSA/SQL problems in [`mistake_log.md`](mistake_log.md) for `+3d` / `+14d` spaced repetition
 
